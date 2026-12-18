@@ -175,157 +175,69 @@ body.playing #play .col{font-size:18px;margin-right:0.9ch}
 body.playing #play .col div{min-height:1.38em;line-height:1.38}
 body.playing #play .legend{margin-top:6px;font-size:12px}
 
-.os-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e6f4ef;color:#00564e;border:1px solid #b7dfd2;cursor:pointer}
-.os-badge:hover{background:#d4f6df}
+.play-hints{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#567075;line-height:1.5}
+.play-hints span{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 
-
-/* ===== スマホ縦持ち（画面の上半分に必要な情報を集約） ===== */
+/* ===== スマホ縦持ち（標準的な縦積み・バランス配置） ===== */
 @media (orientation: portrait) and (max-width: 720px){
  body.playing{overflow-x:hidden}
- body.playing header{height:38px;padding:0 10px;flex-wrap:nowrap}
- body.playing header h1{font-size:13px;white-space:nowrap}
- body.playing header h1 i{font-size:14px;padding:0 5px 1px;border-radius:6px}
- body.playing nav.top-nav{gap:4px;flex-wrap:nowrap}
- body.playing nav.top-nav .os-badge{display:none}
- body.playing nav.top-nav button{padding:4px 7px;font-size:11px;border-radius:7px}
-
- body.playing main{padding:0 8px}
- body.playing #play{
-  margin-top:2px;
-  max-height:calc(52dvh - 40px);
-  display:flex;
-  flex-direction:column;
-  gap:3px;
- }
- body.playing #play > .flex.space{font-size:11px;gap:6px}
- body.playing #play .track{margin:0;height:4px;flex-shrink:0}
- body.playing #play .card{
-  padding:7px 10px;
-  margin-bottom:0;
-  border-radius:12px;
-  flex:1 1 auto;
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
- }
- body.playing #play .tag{font-size:10px;margin-bottom:1px;line-height:1.1}
- body.playing #play #q{
-  margin:1px 0 4px;
-  font-size:16px;
-  line-height:1.32;
-  max-height:2.8em;
-  overflow-y:auto;
-  flex-shrink:0;
- }
- body.playing #play .inp-row{margin-top:2px;gap:6px;flex-shrink:0}
- body.playing #play .inp-wrap{min-height:0}
+ body.playing header{height:auto;padding:8px 12px;flex-wrap:wrap}
+ body.playing header h1{font-size:15px}
+ body.playing nav.top-nav{gap:6px}
+ body.playing nav.top-nav button{padding:6px 10px;font-size:12px}
+ body.playing main{padding:0 12px}
+ body.playing #play{margin-top:8px}
+ body.playing #play .card{padding:14px 16px;margin-bottom:12px;border-radius:14px}
+ body.playing #play #q{font-size:19px;line-height:1.5;margin:6px 0 12px}
  body.playing #play #inpOverlay,
- body.playing #play #inp{
-  font-size:16px;
-  line-height:1.3;
-  padding:5px 8px;
-  min-height:38px;
-  max-height:54px;
- }
- body.playing #play #bSend{min-width:60px;padding:5px 8px;font-size:12px}
- body.playing #play #msg{margin-top:2px;min-height:1.1em;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- body.playing #play #rm{
-  margin-top:4px;
-  row-gap:4px;
-  max-height:48px;
-  overflow-y:auto;
-  flex-shrink:0;
- }
- body.playing #play .col{font-size:13px;margin-right:0.6ch}
- body.playing #play .col div{min-height:1.25em;line-height:1.25}
- body.playing #play .legend,
- body.playing #play #toggle{display:none}
+ body.playing #play #inp{font-size:18px;line-height:1.5;padding:9px 12px}
+ body.playing #play #bSend{min-width:74px;padding:8px 10px;font-size:13px}
+ body.playing .play-hints{font-size:12px;gap:6px 10px}
 }
 
-/* ===== スマホ横持ち（タップ操作・外付けキーボード両対応＋上半分に収まる圧縮レイアウト） ===== */
+/* ===== スマホ横持ち（縦積み・問題文が上、入力ボックスが下） ===== */
 @media (orientation: landscape) and (max-height: 540px){
  body.playing{overflow-x:hidden}
- body.playing header{height:32px;padding:0 12px;flex-wrap:nowrap}
- body.playing header h1{font-size:13px;white-space:nowrap}
- body.playing header h1 i{font-size:14px;padding:0 5px 1px;border-radius:5px}
- body.playing nav.top-nav{gap:4px;flex-wrap:nowrap}
- body.playing nav.top-nav button{padding:3px 8px;font-size:11px;border-radius:6px}
-
- body.playing main{max-width:100%;padding:0 10px}
+ body.playing header{height:44px;padding:0 16px;flex-wrap:nowrap}
+ body.playing header h1{font-size:15px}
+ body.playing nav.top-nav{gap:6px;flex-wrap:nowrap}
+ body.playing nav.top-nav button{padding:5px 10px;font-size:12px}
+ body.playing main{max-width:960px;padding:0 16px}
  body.playing #play{
-  margin-top:2px;
-  max-height:calc(52dvh - 34px);
+  margin-top:6px;
   display:flex;
   flex-direction:column;
-  gap:2px;
+  gap:8px;
  }
- body.playing #play > .flex.space{font-size:11px;line-height:1.1}
- body.playing #play .track{margin:0;height:3px;flex-shrink:0}
+ body.playing #play .track{margin:4px 0 8px;height:5px}
  body.playing #play .card{
-  padding:5px 12px;
-  margin-bottom:0;
-  border-radius:10px;
-  flex:1 1 auto;
-  min-height:0;
-  display:grid;
-  grid-template-columns:minmax(0, 1.05fr) minmax(0, 0.95fr);
-  grid-template-areas:
-   "q-box   inp-row"
-   "msg-box msg-box";
-  column-gap:12px;
-  row-gap:3px;
-  align-items:center;
-  overflow:hidden;
+  padding:12px 18px;
+  margin-bottom:8px;
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
  }
- body.playing #play .card > .tag{display:none}
  body.playing #play #q{
-  grid-area:q-box;
-  margin:0;
-  font-size:16px;
-  line-height:1.28;
-  max-height:2.7em;
-  overflow-y:auto;
+  margin:2px 0 6px;
+  font-size:19px;
+  line-height:1.45;
  }
- body.playing #play .inp-row{grid-area:inp-row;margin:0;gap:6px}
- body.playing #play .inp-wrap{margin-top:0}
+ body.playing #play .inp-row{margin-top:2px;gap:8px}
  body.playing #play #inpOverlay,
  body.playing #play #inp{
-  font-size:16px;
-  line-height:1.28;
-  padding:4px 8px;
-  min-height:34px;
-  max-height:46px;
+  font-size:18px;
+  line-height:1.45;
+  padding:8px 12px;
  }
- body.playing #play #bSend{min-width:58px;padding:4px 8px;font-size:11px}
- body.playing #play #bSend small{display:none}
- body.playing #play #msg{
-  grid-area:msg-box;
-  margin:0;
-  min-height:1.1em;
-  font-size:11px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
- }
- body.playing #play #rm{
-  margin-top:2px;
-  row-gap:2px;
-  max-height:38px;
-  overflow-y:auto;
-  flex-shrink:0;
- }
- body.playing #play .col{font-size:12px;margin-right:0.6ch}
- body.playing #play .col div{min-height:1.2em;line-height:1.2}
- body.playing #play .legend,
- body.playing #play #toggle{display:none}
+ body.playing #play #bSend{min-width:80px;padding:8px 12px;font-size:13px}
+ body.playing .play-hints{font-size:12px;gap:6px 12px}
 }
 </style></head>
 <body>
 <header>
 <h1><i>あ</i> ことばタイピング</h1>
 <nav class="top-nav">
-<button type="button" id="bOsBadge" class="os-badge" title="クリックで表示モード切替（自動検出 / Windows / Mac）">環境: 検出中</button>
 <button id="bHome">ホーム</button>
 <button id="bDict">単語辞典・追加</button>
 <button id="bAna">記録・分析</button>
@@ -470,9 +382,9 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 <div class="flex space"><b id="prog"></b><div id="live"></div></div><div class="track"><div id="bar"></div></div>
 <div class="card"><div class="tag">問題文</div><div id="q"></div>
 <label class="tag" for="inp">入力欄</label>
-<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="外付けキーボードの半角英数で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
+<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="半角英数で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
 <div id="msg" role="status"></div>
-<div class="flex lbl"><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span><span>クリックで移動・長押しで連続削除</span></div></div>
+<div class="play-hints"><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span><span>クリックで移動・長押しで連続削除</span></div></div>
 <div class="card"><div class="flex space"><b>ローマ字ガイド</b><button id="toggle">ガイドを隠す</button></div>
 <div id="rm"></div><div class="legend">上段は推奨入力、下段はあなたの入力。オレンジは別の打ち方、赤は読みのずれを示します。</div></div>
 </section>
@@ -1301,50 +1213,23 @@ function registerOrUpdateWord({rawT,rawR,rawSplit,rawNote,boost}){
 }
 
 
-/* ====== OS / Device Detection & Adaptive Environment (Physical Keyboard Only) ====== */
-function detectOS(){
+/* ====== Keyboard Environment Hint (External Hardware Keyboard Only) ====== */
+function isMacPlatform(){
  const ua=navigator.userAgent||'';
  const plt=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
- const isTouchIPad=/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1;
- if(/iPhone|iPad|iPod/i.test(ua)||isTouchIPad)return 'mac';
- if(/Mac/i.test(plt)||/Macintosh|Mac OS X/i.test(ua))return 'mac';
- return 'windows';
+ return !/iPhone|iPad|iPod/i.test(ua)&&(/Mac/i.test(plt)||/Macintosh|Mac OS X/i.test(ua));
 }
-let OS_OVERRIDE=null;
-function currentOS(){return OS_OVERRIDE||detectOS();}
-function applyOSEnvironment(){
- const os=currentOS();
- document.body.classList.remove('os-ios','os-mac','os-windows');
- document.body.classList.add('os-'+os);
- const badge=$('bOsBadge');
- if(badge){
-  const labels={mac:'Mac / iOS外付けKB',windows:'Windows'};
-  badge.textContent=(OS_OVERRIDE?'手動: ':'自動: ')+labels[os];
- }
+function applyKeyboardHints(){
+ const isMac=isMacPlatform();
  const warn=$('warn');
  if(warn){
-  if(os==='mac')warn.textContent='日本語入力がオンです。外付けキーボードの「英数」キー（または Control＋Space）で半角英数に切り替えてください。';
-  else warn.textContent='日本語入力がオンです。半角／全角キーで半角英数に切り替えてください。';
+  warn.textContent=isMac
+   ?'日本語入力がオンです。「英数」キーで半角英数に切り替えてください。'
+   :'日本語入力がオンです。半角／全角キー（または英数キー）で半角英数に切り替えてください。';
  }
  const homeKeys=document.querySelector('#home .card .flex.space');
- if(homeKeys){
-  if(os==='mac'){
-   homeKeys.innerHTML='<b>基本操作（外付けキーボード専用）</b><span><kbd>英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>return</kbd> 確定 → 送信</span>';
-  }else{
-   homeKeys.innerHTML='<b>基本操作（キーボード専用）</b><span><kbd>半角英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定 → 送信</span>';
-  }
- }
- const guideDet=document.querySelector('#home details');
- if(guideDet){
-  if(os==='mac'){
-   guideDet.innerHTML='<summary>入力と修正のコツ（Mac / iPhone・iPad外付けキーボード）</summary>外部キーボードの半角英数モードでの打鍵のみ受け付けます（画面上のソフトキーボード・フリック入力は無効）。最初の打鍵で計測開始。漢字を含む文は Space で変換し、return で確定、もう一度 return（または「送信」ボタン）で完了です。削除は delete、未確定取消は esc、元に戻すは ⌘＋Z が使えます。';
-  }else{
-   guideDet.innerHTML='<summary>入力と修正のコツ（Windows / 外付けキーボード）</summary>外部キーボードの半角英数モードでの打鍵のみ受け付けます（画面上のソフトキーボード・タッチ入力は無効）。最初の打鍵で計測開始。漢字を含む文は Space で変換し、Enter で確定します。全文を入力して確定した状態で、もう一度 Enter（または右側の「送信」ボタン）を押すと送信・完了になります。';
-  }
- }
- const inpEl=$('inp');
- if(inpEl){
-  inpEl.placeholder=os==='mac'?'外付けキーボードの「英数」モードで入力すると計測スタート':'半角英数で入力すると計測スタート';
+ if(homeKeys&&isMac){
+  homeKeys.innerHTML='<b>基本操作</b><span><kbd>英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>return</kbd> 確定 → 送信</span>';
  }
 }
 
@@ -2021,10 +1906,11 @@ inp.addEventListener('keydown',e=>{
  if(!G||!S||S.done)return;
  const k=e.key;
  if(['Eisu','Alphanumeric','KanjiMode','Hankaku','Zenkaku','ZenkakuHankaku'].includes(k))return;
- if(e.isComposing||e.keyCode===229||k==='Process'||imeComposing){
+ // Block software keyboard / IME composition events (keyCode 229 / Process / Unidentified)
+ if(e.isComposing||e.keyCode===229||k==='Process'||k==='Unidentified'||imeComposing){
   e.preventDefault();
   $('warn').style.display='block';
-  setMsg('日本語IMEがオンのため入力できません。外付けキーボードで半角英数に切り替えてください。','e');
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
   cancelAndSyncIME();
   return;
  }
@@ -2062,16 +1948,14 @@ inp.onbeforeinput=e=>{
  e.preventDefault();
  if(e.isComposing||(e.inputType&&e.inputType.startsWith('insertComposition'))){
   $('warn').style.display='block';
-  setMsg('日本語IMEまたは画面入力は使用できません。外付けキーボードの半角英数で入力してください。','e');
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
   cancelAndSyncIME();
- }else if(e.inputType&&e.inputType.startsWith('insert')){
-  setMsg('画面キーボード・音声入力は無効です。Bluetooth等の外付けキーボードで入力してください。','e');
  }
 };
 inp.oncompositionstart=e=>{
  imeComposing=true;
  $('warn').style.display='block';
- setMsg('日本語IMEがオンのため入力できません。外付けキーボードで半角英数に切り替えてください。','e');
+ setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
  cancelAndSyncIME();
 };
 inp.oncompositionupdate=e=>{
@@ -2090,7 +1974,7 @@ inp.oninput=e=>{
   const expectedVal=join(S.cells,'t');
   if(inp.value!==expectedVal){
    $('warn').style.display='block';
-   setMsg('外付けキーボードの半角英数入力以外は受け付けません。','e');
+   setMsg('外付けキーボード（半角英数）以外の入力は許可されていません。','e');
    cancelAndSyncIME();
   }else{
    draw(S.caret);
@@ -2459,13 +2343,7 @@ $('bHome').onclick=goHome;
 $('bDict').onclick=openDict;
 $('bGoDictFromHome').onclick=openDict;
 $('bAna').onclick=openAna;
-$('bOsBadge').onclick=()=>{
- const order=[null,'windows','mac'];
- const idx=order.indexOf(OS_OVERRIDE);
- OS_OVERRIDE=order[(idx+1)%order.length];
- applyOSEnvironment();
-};
-applyOSEnvironment();
+applyKeyboardHints();
 goHome();
 </script>
 </body>
