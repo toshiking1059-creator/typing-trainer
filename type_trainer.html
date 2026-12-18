@@ -151,7 +151,6 @@ tr.current{background:#d6f6e4;font-weight:bold}
 .dict-meta{font-size:12px;color:#64748b;margin-top:2px}
 nav.top-nav{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:720px){
- .hero{display:none}
  .hero svg{display:none}
  .grid,.form-grid{grid-template-columns:1fr}
  .modes{grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 16px}
@@ -165,14 +164,6 @@ nav.top-nav{display:flex;gap:8px;flex-wrap:wrap}
  header button{padding:6px 10px;font-size:13px}
  #bStart{width:100%}#q,#inp,#inpOverlay{font-size:20px}.stats{gap:14px}
  .dict-table th:nth-child(4),.dict-table td:nth-child(4){display:none}
-}
-@media (orientation: landscape) and (max-height: 540px){
- .hero{display:none}
- .modes{grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
- .modes label{padding:10px 10px;border-radius:11px}
- .modes b{font-size:14px}
- .modes small{font-size:11.5px;line-height:1.35;margin-top:4px}
- .modes input[type="radio"]{width:14px;height:14px;margin:0 4px 0 0}
 }
 
 body.playing header{height:54px;padding:0 22px}
@@ -194,8 +185,12 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 .play-hints{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#567075;line-height:1.5}
 .play-hints span{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 
+@media (orientation: landscape) and (max-width: 1024px), (orientation: landscape) and (max-height: 560px){
+ .hero{display:none !important}
+}
 /* ===== スマホ縦持ち（標準的な縦積み・バランス配置） ===== */
 @media (orientation: portrait) and (max-width: 720px){
+ .hero{display:block}
  body.playing{overflow-x:hidden}
  body.playing header{height:auto;padding:8px 12px;flex-wrap:wrap}
  body.playing header h1{font-size:15px}
@@ -210,43 +205,6 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
  body.playing .play-hints{font-size:12px;gap:6px 10px}
 }
 
-/* ===== スマホ横持ち（縦積み・問題文が上、入力ボックスが下） ===== */
-@media (orientation: landscape) and (max-height: 540px){
- body.playing{overflow-x:hidden}
- body.playing header{height:44px;padding:0 16px;flex-wrap:nowrap}
- body.playing header h1{font-size:15px}
- body.playing nav.top-nav{gap:6px;flex-wrap:nowrap}
- body.playing nav.top-nav button{padding:5px 10px;font-size:12px}
- body.playing main{max-width:960px;padding:0 16px}
- body.playing #play{
-  margin-top:6px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
- }
- body.playing #play .track{margin:4px 0 8px;height:5px}
- body.playing #play .card{
-  padding:12px 18px;
-  margin-bottom:8px;
-  border-radius:14px;
-  display:flex;
-  flex-direction:column;
-  gap:6px;
- }
- body.playing #play #q{
-  margin:2px 0 6px;
-  font-size:19px;
-  line-height:1.45;
- }
- body.playing #play .inp-row{margin-top:2px;gap:8px}
- body.playing #play #inpOverlay,body.playing #play #inp{
-  font-size:18px;
-  line-height:1.45;
-  padding:8px 12px;
- }
- body.playing #play #bSend{min-width:80px;padding:8px 12px;font-size:13px}
- body.playing .play-hints{font-size:12px;gap:6px 12px}
-}
 </style></head>
 <body>
 <header>
