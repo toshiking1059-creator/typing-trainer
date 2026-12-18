@@ -150,8 +150,12 @@ nav.top-nav{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:720px){
  .hero{display:none}
  .hero svg{display:none}
- .modes,.grid,.form-grid{grid-template-columns:1fr}
- .modes{gap:8px}.modes label{padding:10px}
+ .grid,.form-grid{grid-template-columns:1fr}
+ .modes{grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 16px}
+ .modes label{padding:8px 7px;border-radius:10px}
+ .modes b{font-size:13px}
+ .modes small{font-size:11px;line-height:1.35;margin-top:4px}
+ .modes input[type="radio"]{width:14px;height:14px;margin:0 4px 0 0;vertical-align:-2px}
  .hero,.card{padding:18px}main,header{padding:0 12px}
  header{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
  header h1{font-size:16px}
@@ -159,6 +163,33 @@ nav.top-nav{display:flex;gap:8px;flex-wrap:wrap}
  #bStart{width:100%}#q,#inp,#inpOverlay{font-size:20px}.stats{gap:14px}
  .dict-table th:nth-child(4),.dict-table td:nth-child(4){display:none}
 }
+@media (orientation: landscape) and (max-height: 540px){
+ .hero{display:none}
+ .modes{grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+ .modes label{padding:10px 10px;border-radius:11px}
+ .modes b{font-size:14px}
+ .modes small{font-size:11.5px;line-height:1.35;margin-top:4px}
+ .modes input[type="radio"]{width:14px;height:14px;margin:0 4px 0 0}
+}
+#iosRotateOverlay{
+ display:none;position:fixed;inset:0;z-index:9999;
+ background:#123b40;color:#fff;
+ flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;padding:24px;
+}
+#iosRotateOverlay .rot-icon{
+ font-size:48px;margin-bottom:16px;display:inline-block;
+ animation:rotPhone 1.8s ease-in-out infinite;
+}
+@keyframes rotPhone{
+ 0%,20%{transform:rotate(0deg)}
+ 50%,80%{transform:rotate(-90deg)}
+ 100%{transform:rotate(0deg)}
+}
+#iosRotateOverlay h2{font-size:20px;margin:0 0 10px;color:#a3f2cb}
+#iosRotateOverlay p{font-size:14px;line-height:1.7;color:#d2e6df;max-width:340px;margin:0}
+html.ios-portrait #iosRotateOverlay{display:flex}
+html.ios-portrait body{overflow:hidden;height:100vh}
 
 body.playing header{height:54px;padding:0 22px}
 body.playing header h1{font-size:16px}
@@ -234,6 +265,11 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 }
 </style></head>
 <body>
+<div id="iosRotateOverlay" role="dialog" aria-modal="true" aria-labelledby="rotTitle">
+<div class="rot-icon" aria-hidden="true">📱</div>
+<h2 id="rotTitle">画面を横向きにしてください</h2>
+<p>iOS端末では横画面（ランドスケープ）専用となっています。<br>端末を横に回転させてお楽しみください。</p>
+</div>
 <header>
 <h1><i>あ</i> ことばタイピング</h1>
 <nav class="top-nav">
@@ -2342,6 +2378,29 @@ $('bHome').onclick=goHome;
 $('bDict').onclick=openDict;
 $('bGoDictFromHome').onclick=openDict;
 $('bAna').onclick=openAna;
+function isIOSDevice(){
+ const ua=navigator.userAgent||'';
+ return /iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+}
+function checkIOSOrientation(){
+ if(!isIOSDevice()){
+  document.documentElement.classList.remove('ios-portrait');
+  return;
+ }
+ const isPortrait=window.innerHeight>window.innerWidth;
+ document.documentElement.classList.toggle('ios-portrait',isPortrait);
+ if(isPortrait&&document.activeElement&&typeof document.activeElement.blur==='function'){
+  document.activeElement.blur();
+ }
+}
+if(isIOSDevice()){
+ if(screen.orientation&&typeof screen.orientation.lock==='function'){
+  screen.orientation.lock('landscape').catch(()=>{});
+ }
+ window.addEventListener('resize',checkIOSOrientation);
+ window.addEventListener('orientationchange',checkIOSOrientation);
+ checkIOSOrientation();
+}
 applyKeyboardHints();
 goHome();
 </script>
