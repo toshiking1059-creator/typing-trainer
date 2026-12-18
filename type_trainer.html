@@ -237,7 +237,15 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
  body.playing #play .touch-bar{margin-top:4px;gap:4px;flex-shrink:0}
  body.playing #play .touch-bar button{padding:6px 4px;font-size:11px;min-width:0;border-radius:8px}
  body.playing #play #msg{margin-top:2px;min-height:1.1em;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- body.playing #play #rm,
+ body.playing #play #rm{
+  margin-top:4px;
+  row-gap:4px;
+  max-height:48px;
+  overflow-y:auto;
+  flex-shrink:0;
+ }
+ body.playing #play .col{font-size:13px;margin-right:0.6ch}
+ body.playing #play .col div{min-height:1.25em;line-height:1.25}
  body.playing #play .legend,
  body.playing #play #toggle{display:none}
 }
@@ -321,7 +329,15 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
   border-radius:6px;
   white-space:nowrap;
  }
- body.playing #play #rm,
+ body.playing #play #rm{
+  margin-top:2px;
+  row-gap:2px;
+  max-height:38px;
+  overflow-y:auto;
+  flex-shrink:0;
+ }
+ body.playing #play .col{font-size:12px;margin-right:0.6ch}
+ body.playing #play .col div{min-height:1.2em;line-height:1.2}
  body.playing #play .legend,
  body.playing #play #toggle{display:none}
 }
@@ -1963,7 +1979,7 @@ function draw(a,b=a){
    if(errIdx>=0)S.errTargets.add(errIdx);
   }
   const bucket=typed[segAt(p)];
-  bucket.push({k:c.k,r:c.r,bad,pend:c.pending});
+  bucket.push({k:c.k,r:c.flick?'':c.r,bad:c.flick?false:bad,pend:c.pending,flick:!!c.flick});
   if(!bad&&!c.pending&&!c.numericReading){
    const numericTarget=S.target.find(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(c.k)&&toHalfDigit(u.t)===toHalfDigit(c.k));
    const consumed=numericTarget?numericTarget.k.length:c.k.length;
@@ -2011,8 +2027,10 @@ function draw(a,b=a){
  $('bar').style.width=100*(G.idx+(S.done?1:p/S.reading.length))/G.count+'%';
  $('live').textContent='ミス '+S.miss+' 回　｜　'+(S.startT===null?'計測前':S.done?'完了':'計測中');
  $('rm').innerHTML=S.rec.map((rec,i)=>{
-  const r=join(rec,'r'),v=typed[i],actual=join(v,'r');
-  const alt=join(v,'k')===S.segs[i].r&&r!==actual;
+  const r=join(rec,'r');
+  const v=(typed[i]||[]).filter(c=>!c.flick);
+  const actual=join(v,'r');
+  const alt=v.length>0&&join(v,'k')===S.segs[i].r&&r!==actual;
   return `<div class="col ${!S.done&&i===S.cursor.seg?'active':''}"><div class="rec">${esc(r)}</div><div class="act">${v.map(c=>'<span class="'+(c.bad?'bad':c.pend?'pend':alt?'alternate':'')+'">'+esc(c.r)+'</span>').join('')}</div></div>`;
  }).join('');
 }
@@ -2087,7 +2105,8 @@ function feedCommittedText(txt){
  for(const ch of Array.from(txt)){
   if(ch==='\n'||ch==='\r')continue;
   const full=/^[a-zA-Z0-9\-,.\[\]\/?!~]$/.test(ch)?(T[ch]||ch):ch;
-  cells.push({t:full,k:full,r:ch});
+  const isRomajiKey=/^[a-zA-Z\-,.\/?!~]$/.test(ch);
+  cells.push({t:full,k:full,r:isRomajiKey?ch:'',flick:!isRomajiKey});
  }
  if(!cells.length)return;
  S.cells.splice(a,0,...cells);
