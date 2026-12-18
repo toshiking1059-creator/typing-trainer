@@ -177,12 +177,7 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 
 .os-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e6f4ef;color:#00564e;border:1px solid #b7dfd2;cursor:pointer}
 .os-badge:hover{background:#d4f6df}
-.touch-bar{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}
-body.os-ios .touch-bar{display:flex}
-.touch-bar button{flex:1;min-width:78px;padding:10px 8px;font-size:14px;border-radius:10px;background:#f4f8f6;border:1px solid #b8d0c8;font-weight:700}
-.touch-bar button.t-conv{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
-.touch-bar button.t-ent{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
-body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
+
 
 /* ===== スマホ縦持ち（画面の上半分に必要な情報を集約） ===== */
 @media (orientation: portrait) and (max-width: 720px){
@@ -234,8 +229,6 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
   max-height:54px;
  }
  body.playing #play #bSend{min-width:60px;padding:5px 8px;font-size:12px}
- body.playing #play .touch-bar{margin-top:4px;gap:4px;flex-shrink:0}
- body.playing #play .touch-bar button{padding:6px 4px;font-size:11px;min-width:0;border-radius:8px}
  body.playing #play #msg{margin-top:2px;min-height:1.1em;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.playing #play #rm{
   margin-top:4px;
@@ -279,7 +272,7 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
   grid-template-columns:minmax(0, 1.05fr) minmax(0, 0.95fr);
   grid-template-areas:
    "q-box   inp-row"
-   "msg-box touch-row";
+   "msg-box msg-box";
   column-gap:12px;
   row-gap:3px;
   align-items:center;
@@ -315,20 +308,6 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
   overflow:hidden;
   text-overflow:ellipsis;
  }
- body.playing.os-ios .touch-bar{
-  grid-area:touch-row;
-  display:flex;
-  margin:0;
-  gap:4px;
-  flex-wrap:nowrap;
- }
- body.playing.os-ios .touch-bar button{
-  padding:4px 4px;
-  font-size:11px;
-  min-width:0;
-  border-radius:6px;
-  white-space:nowrap;
- }
  body.playing #play #rm{
   margin-top:2px;
   row-gap:2px;
@@ -346,7 +325,7 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
 <header>
 <h1><i>あ</i> ことばタイピング</h1>
 <nav class="top-nav">
-<button type="button" id="bOsBadge" class="os-badge" title="クリックで表示モード切替（自動検出 / Windows / Mac / iOS）">環境: 検出中</button>
+<button type="button" id="bOsBadge" class="os-badge" title="クリックで表示モード切替（自動検出 / Windows / Mac）">環境: 検出中</button>
 <button id="bHome">ホーム</button>
 <button id="bDict">単語辞典・追加</button>
 <button id="bAna">記録・分析</button>
@@ -491,13 +470,7 @@ body.os-ios #inp,body.os-ios #inpOverlay{font-size:20px}
 <div class="flex space"><b id="prog"></b><div id="live"></div></div><div class="track"><div id="bar"></div></div>
 <div class="card"><div class="tag">問題文</div><div id="q"></div>
 <label class="tag" for="inp">入力欄</label>
-<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="半角英数で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
-<div class="touch-bar" id="touchBar">
-<button type="button" class="t-conv" id="tSpace">変換 (Space)</button>
-<button type="button" class="t-ent" id="tEnter">確定 / 送信</button>
-<button type="button" id="tBs">1文字削除</button>
-<button type="button" id="tEsc">取消</button>
-</div>
+<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="外付けキーボードの半角英数で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
 <div id="msg" role="status"></div>
 <div class="flex lbl"><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span><span>クリックで移動・長押しで連続削除</span></div></div>
 <div class="card"><div class="flex space"><b>ローマ字ガイド</b><button id="toggle">ガイドを隠す</button></div>
@@ -1328,12 +1301,12 @@ function registerOrUpdateWord({rawT,rawR,rawSplit,rawNote,boost}){
 }
 
 
-/* ====== OS / Device Detection & Adaptive Environment ====== */
+/* ====== OS / Device Detection & Adaptive Environment (Physical Keyboard Only) ====== */
 function detectOS(){
  const ua=navigator.userAgent||'';
  const plt=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
  const isTouchIPad=/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1;
- if(/iPhone|iPad|iPod/i.test(ua)||isTouchIPad)return 'ios';
+ if(/iPhone|iPad|iPod/i.test(ua)||isTouchIPad)return 'mac';
  if(/Mac/i.test(plt)||/Macintosh|Mac OS X/i.test(ua))return 'mac';
  return 'windows';
 }
@@ -1345,36 +1318,33 @@ function applyOSEnvironment(){
  document.body.classList.add('os-'+os);
  const badge=$('bOsBadge');
  if(badge){
-  const labels={ios:'iOS (iPhone/iPad)',mac:'macOS (MacBook)',windows:'Windows'};
+  const labels={mac:'Mac / iOS外付けKB',windows:'Windows'};
   badge.textContent=(OS_OVERRIDE?'手動: ':'自動: ')+labels[os];
  }
  const warn=$('warn');
  if(warn){
-  if(os==='mac')warn.textContent='日本語入力がオンです。「英数」キーで半角英数に切り替えてください。';
-  else if(os==='windows')warn.textContent='日本語入力がオンです。半角／全角キーで半角英数に切り替えてください。';
-  else warn.style.display='none';
+  if(os==='mac')warn.textContent='日本語入力がオンです。外付けキーボードの「英数」キー（または Control＋Space）で半角英数に切り替えてください。';
+  else warn.textContent='日本語入力がオンです。半角／全角キーで半角英数に切り替えてください。';
  }
  const homeKeys=document.querySelector('#home .card .flex.space');
  if(homeKeys){
   if(os==='mac'){
-   homeKeys.innerHTML='<b>基本操作</b><span><kbd>英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>return</kbd> 確定 → 送信</span>';
-  }else if(os==='ios'){
-   homeKeys.innerHTML='<b>基本操作（iOS）</b><span><kbd>ローマ字 / フリック</kbd> 入力</span><span><kbd>変換</kbd> 漢字・数字変換</span><span><kbd>確定 / 送信</kbd> 完了</span>';
+   homeKeys.innerHTML='<b>基本操作（外付けキーボード専用）</b><span><kbd>英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>return</kbd> 確定 → 送信</span>';
   }else{
-   homeKeys.innerHTML='<b>基本操作</b><span><kbd>半角英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定 → 送信</span>';
+   homeKeys.innerHTML='<b>基本操作（キーボード専用）</b><span><kbd>半角英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定 → 送信</span>';
   }
  }
  const guideDet=document.querySelector('#home details');
  if(guideDet){
   if(os==='mac'){
-   guideDet.innerHTML='<summary>入力と修正のコツ（MacBook）</summary>最初の打鍵で計測開始。漢字を含む文は Space で変換し、return で確定します。全文確定時点で計測終了し、その後もう一度 return（または「送信」ボタン）で完了です。削除は delete、未確定取消は esc、元に戻すは ⌘＋Z が使えます。';
-  }else if(os==='ios'){
-   guideDet.innerHTML='<summary>入力と修正のコツ（iPhone / iPad）</summary>iOSのキーボードでそのまま入力できます。変換が必要な場合はキーボードの変換候補または画面下の「変換 (Space)」をタップし、全文確定時点で計測終了し、その後「確定 / 送信」をタップして完了します。';
+   guideDet.innerHTML='<summary>入力と修正のコツ（Mac / iPhone・iPad外付けキーボード）</summary>外部キーボードの半角英数モードでの打鍵のみ受け付けます（画面上のソフトキーボード・フリック入力は無効）。最初の打鍵で計測開始。漢字を含む文は Space で変換し、return で確定、もう一度 return（または「送信」ボタン）で完了です。削除は delete、未確定取消は esc、元に戻すは ⌘＋Z が使えます。';
+  }else{
+   guideDet.innerHTML='<summary>入力と修正のコツ（Windows / 外付けキーボード）</summary>外部キーボードの半角英数モードでの打鍵のみ受け付けます（画面上のソフトキーボード・タッチ入力は無効）。最初の打鍵で計測開始。漢字を含む文は Space で変換し、Enter で確定します。全文を入力して確定した状態で、もう一度 Enter（または右側の「送信」ボタン）を押すと送信・完了になります。';
   }
  }
  const inpEl=$('inp');
  if(inpEl){
-  inpEl.placeholder=os==='ios'?'ここをタップして入力開始':os==='mac'?'「英数」モードで入力すると計測スタート':'半角英数で入力すると計測スタート';
+  inpEl.placeholder=os==='mac'?'外付けキーボードの「英数」モードで入力すると計測スタート':'半角英数で入力すると計測スタート';
  }
 }
 
@@ -2049,16 +2019,13 @@ function cancelAndSyncIME(){
 }
 inp.addEventListener('keydown',e=>{
  if(!G||!S||S.done)return;
- const os=currentOS();
  const k=e.key;
  if(['Eisu','Alphanumeric','KanjiMode','Hankaku','Zenkaku','ZenkakuHankaku'].includes(k))return;
  if(e.isComposing||e.keyCode===229||k==='Process'||imeComposing){
-  if(os!=='ios'){
-   e.preventDefault();
-   $('warn').style.display='block';
-   setMsg('日本語IMEがオンのため入力できません。半角英数に切り替えてください。','e');
-   cancelAndSyncIME();
-  }
+  e.preventDefault();
+  $('warn').style.display='block';
+  setMsg('日本語IMEがオンのため入力できません。外付けキーボードで半角英数に切り替えてください。','e');
+  cancelAndSyncIME();
   return;
  }
  $('warn').style.display='none';
@@ -2091,100 +2058,39 @@ inp.addEventListener('keydown',e=>{
 document.addEventListener('selectionchange',()=>{
  if(S&&!S.done&&!imeComposing&&document.activeElement===inp&&S.caret!==inp.selectionStart){S.prevKey=null;draw()}
 });
-function feedCommittedText(txt){
- if(!G||!S||S.done||!txt)return;
- if(txt==='\n'||txt==='\r'){
-  inp.value=join(S.cells,'t');
-  submitSentence();
-  return;
- }
- const t=performance.now();if(S.startT===null)S.startT=t;
- saveUndo();
- const a=(typeof S.caret==='number')?S.caret:S.cells.length;
- const cells=[];
- for(const ch of Array.from(txt)){
-  if(ch==='\n'||ch==='\r')continue;
-  const full=/^[a-zA-Z0-9\-,.\[\]\/?!~]$/.test(ch)?(T[ch]||ch):ch;
-  const isRomajiKey=/^[a-zA-Z\-,.\/?!~]$/.test(ch);
-  cells.push({t:full,k:full,r:isRomajiKey?ch:'',flick:!isRomajiKey});
- }
- if(!cells.length)return;
- S.cells.splice(a,0,...cells);
- S.lastT=t;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;
- S.valid=join(S.cells,'r').length;
- draw(a+cells.length);
- const curText=join(S.cells,'t');
- const targetText=join(S.target,'t');
- if(curText===targetText){
-  convert(false);
- }
-}
 inp.onbeforeinput=e=>{
- if(currentOS()==='ios')return;
  e.preventDefault();
  if(e.isComposing||(e.inputType&&e.inputType.startsWith('insertComposition'))){
   $('warn').style.display='block';
-  setMsg('日本語IMEがオンのため入力できません。半角英数に切り替えてください。','e');
+  setMsg('日本語IMEまたは画面入力は使用できません。外付けキーボードの半角英数で入力してください。','e');
   cancelAndSyncIME();
+ }else if(e.inputType&&e.inputType.startsWith('insert')){
+  setMsg('画面キーボード・音声入力は無効です。Bluetooth等の外付けキーボードで入力してください。','e');
  }
 };
 inp.oncompositionstart=e=>{
- if(currentOS()==='ios'){
-  imeComposing=true;
-  return;
- }
  imeComposing=true;
  $('warn').style.display='block';
- setMsg('日本語IMEがオンのため入力できません。半角英数に切り替えてください。','e');
+ setMsg('日本語IMEがオンのため入力できません。外付けキーボードで半角英数に切り替えてください。','e');
  cancelAndSyncIME();
 };
 inp.oncompositionupdate=e=>{
- if(currentOS()==='ios')return;
  imeComposing=true;
  cancelAndSyncIME();
 };
 inp.oncompositionend=e=>{
  imeComposing=false;
- if(currentOS()==='ios'&&G&&S&&!S.done){
-  const data=e.data||'';
-  inp.value=join(S.cells,'t');
-  if(data)feedCommittedText(data);
-  else draw(S.caret);
-  return;
- }
  if(S){
   inp.value=join(S.cells,'t');
   draw(S.caret);
  }
 };
 inp.oninput=e=>{
- if(currentOS()==='ios'&&G&&S&&!S.done){
-  if(e.isComposing||imeComposing)return;
-  const curVal=inp.value;
-  const prevVal=join(S.cells,'t');
-  if(curVal.endsWith('\n')||curVal.endsWith('\r')){
-   inp.value=prevVal;
-   submitSentence();
-   return;
-  }
-  if(curVal.length>prevVal.length&&curVal.startsWith(prevVal)){
-   const added=curVal.slice(prevVal.length);
-   inp.value=prevVal;
-   feedCommittedText(added);
-  }else if(curVal.length<prevVal.length){
-   const delCount=prevVal.length-curVal.length;
-   for(let i=0;i<delCount;i++)erase(true);
-  }else{
-   inp.value=prevVal;
-   draw(S.caret);
-  }
-  return;
- }
  if(S){
   const expectedVal=join(S.cells,'t');
   if(inp.value!==expectedVal){
    $('warn').style.display='block';
-   setMsg('日本語IMEがオンのため入力できません。半角英数に切り替えてください。','e');
+   setMsg('外付けキーボードの半角英数入力以外は受け付けません。','e');
    cancelAndSyncIME();
   }else{
    draw(S.caret);
@@ -2554,20 +2460,10 @@ $('bDict').onclick=openDict;
 $('bGoDictFromHome').onclick=openDict;
 $('bAna').onclick=openAna;
 $('bOsBadge').onclick=()=>{
- const order=[null,'windows','mac','ios'];
+ const order=[null,'windows','mac'];
  const idx=order.indexOf(OS_OVERRIDE);
  OS_OVERRIDE=order[(idx+1)%order.length];
  applyOSEnvironment();
-};
-$('tSpace').onclick=()=>{if(G&&S&&!S.done){convert(true);inp.focus();}};
-$('tEnter').onclick=()=>{if(G&&S&&!S.done){submitSentence();inp.focus();}};
-$('tBs').onclick=()=>{if(G&&S&&!S.done){erase(true);inp.focus();}};
-$('tEsc').onclick=()=>{
- if(G&&S&&!S.done){
-  saveUndo();const a=S.cells.slice(0,inp.selectionStart).filter(c=>c.fixed).length;
-  S.cells=S.cells.filter(c=>c.fixed).map(c=>({...c,spaceUnconfirmed:false}));
-  S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');S.prevKey=null;S.errTargetIdx=null;draw(a);inp.focus();
- }
 };
 applyOSEnvironment();
 goHome();
