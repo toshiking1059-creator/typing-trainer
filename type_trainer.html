@@ -95,6 +95,9 @@ body.playing #play #bSend{min-width:88px;padding:8px 14px;font-size:14px}
 #inpOverlay .ime-unconfirmed{border-bottom:2px solid var(--green);background:rgba(0,108,96,0.08);border-radius:2px;padding-bottom:1px}
 #inpOverlay .ime-pending{border-bottom:2px dotted var(--green);color:var(--ink);padding-bottom:1px}
 #inpOverlay .ime-error{color:#dc2626;background:#fee2e2;border-radius:3px;text-decoration:underline wavy #dc2626}
+#inpOverlay .virt-caret{display:inline-block;width:2px;height:1.25em;background:#006c60;vertical-align:-0.22em;margin:0 -1px;animation:caretBlink 1s steps(1) infinite}
+#inp:not(:focus) ~ #inpOverlay .virt-caret,.inp-wrap:not(:focus-within) #inpOverlay .virt-caret{opacity:0;animation:none}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
 #inp{position:relative;z-index:2;display:block;resize:none;background:transparent;color:transparent;caret-color:#006c60}
 #inp:focus{outline:none}
 #inp::selection{background:rgba(0,108,96,0.22);color:var(--ink)}
@@ -417,9 +420,9 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 <div class="flex space"><b id="prog"></b><div id="live"></div></div><div class="track"><div id="bar"></div></div>
 <div class="card"><div class="tag">問題文</div><div id="q"></div>
 <label class="tag" for="inp">入力欄</label>
-<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="半角英数で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
+<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="物理キーボード（半角英数）で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
 <div id="msg" role="status"></div>
-<div class="play-hints"><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span><span>クリックで移動・長押しで連続削除</span></div></div>
+<div class="play-hints"><span><kbd>物理キーボード</kbd> 専用（ソフトキーボード無効）</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span></div></div>
 <div class="card"><div class="flex space"><b>ローマ字ガイド</b><button id="toggle">ガイドを隠す</button></div>
 <div id="rm"></div><div class="legend">上段は推奨入力、下段はあなたの入力。オレンジは別の打ち方、赤は読みのずれを示します。</div></div>
 </section>
@@ -1564,7 +1567,7 @@ function initEditor(){
    S.target.push({t:chars[j]??s.t,k,a,i});a+=k.length;
   });
  });
- inp.value='';inp.readOnly=false;
+ inp.value='';inp.readOnly=true;inp.setAttribute('inputmode','none');
  const modeLabel=G.mode==='wordFocus'?('単語集中：'+(G.focusWord?G.focusWord.t:'')):({weak:'弱点優先',random:'ランダム',drill:'弱点ドリル'})[G.mode];
  $('prog').textContent=modeLabel+(G.noSaveMiss?'（誤履歴非保存）':'')+'　'+(G.idx+1)+' / '+G.count+' 文';
  setMsg('');draw(0);
@@ -1882,13 +1885,20 @@ function draw(a,b=a){
  }
  const ov=$('inpOverlay');
  if(ov){
-  ov.innerHTML=S.cells.map(c=>{
-   const ch=esc(c.t);
-   if(c._err)return `<span class="ime-error">${ch}</span>`;
-   if(c.fixed&&!c.spaceUnconfirmed)return `<span>${ch}</span>`;
-   if(c.pending)return `<span class="ime-pending">${ch}</span>`;
-   return `<span class="ime-unconfirmed">${ch}</span>`;
-  }).join('');
+  const caretPos=Math.max(0,Math.min(S.cells.length,inp.selectionStart??S.cells.length));
+  const parts=[];
+  for(let idx=0;idx<=S.cells.length;idx++){
+   if(idx===caretPos&&!S.done)parts.push('<span class="virt-caret"></span>');
+   if(idx<S.cells.length){
+    const c=S.cells[idx];
+    const ch=esc(c.t);
+    if(c._err)parts.push(`<span class="ime-error">${ch}</span>`);
+    else if(c.fixed&&!c.spaceUnconfirmed)parts.push(`<span>${ch}</span>`);
+    else if(c.pending)parts.push(`<span class="ime-pending">${ch}</span>`);
+    else parts.push(`<span class="ime-unconfirmed">${ch}</span>`);
+   }
+  }
+  ov.innerHTML=parts.join('');
   ov.scrollTop=inp.scrollTop;
  }
  for(const tIdx of matchedUpTo){
@@ -1937,9 +1947,41 @@ function cancelAndSyncIME(){
   draw(curCaret);
  },0);
 }
+inp.addEventListener('focus',()=>{
+ inp.readOnly=true;
+ inp.setAttribute('inputmode','none');
+ if(S)draw();
+});
+inp.addEventListener('blur',()=>{
+ if(S)draw();
+});
+if(window.visualViewport){
+ let baseVVHeight=window.visualViewport.height;
+ window.visualViewport.addEventListener('resize',()=>{
+  const vv=window.visualViewport;
+  if(!G||!S||S.done){baseVVHeight=vv.height;return;}
+  if(vv.height>baseVVHeight)baseVVHeight=vv.height;
+  // On mobile/tablet, if viewport height drops by >25% while focused without orientation change, a software keyboard opened
+  if(document.activeElement===inp && baseVVHeight-vv.height>140 && window.innerWidth>=window.innerHeight){
+   $('warn').style.display='block';
+   setMsg('ソフトウェアキーボードが検出されました。物理キーボードを接続して入力してください。','e');
+   inp.blur();
+  }
+ });
+}
 inp.addEventListener('keydown',e=>{
  if(!G||!S||S.done)return;
  const k=e.key;
+ if(k==='ArrowLeft'||k==='ArrowRight'||k==='Home'||k==='End'){
+  e.preventDefault();
+  let a=inp.selectionStart??S.cells.length,b=inp.selectionEnd??a;
+  if(k==='ArrowLeft'){const next=a!==b?a:Math.max(0,a-1);inp.setSelectionRange(next,next);}
+  else if(k==='ArrowRight'){const next=a!==b?b:Math.min(S.cells.length,b+1);inp.setSelectionRange(next,next);}
+  else if(k==='Home'){inp.setSelectionRange(0,0);}
+  else if(k==='End'){inp.setSelectionRange(S.cells.length,S.cells.length);}
+  S.prevKey=null;draw();
+  return;
+ }
  if(['Eisu','Alphanumeric','KanjiMode','Hankaku','Zenkaku','ZenkakuHankaku'].includes(k))return;
  // Block software keyboard / IME composition events (keyCode 229 / Process / Unidentified)
  if(e.isComposing||e.keyCode===229||k==='Process'||k==='Unidentified'||imeComposing){
