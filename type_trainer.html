@@ -354,9 +354,9 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 <div class="flex space"><b id="prog"></b><div id="live"></div></div><div class="track"><div id="bar"></div></div>
 <div class="card"><div class="tag">問題文</div><div id="q"></div>
 <label class="tag" for="inp">入力欄</label>
-<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="物理キーボード（半角英数）で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
+<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="物理キーボードで入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
 <div id="msg" role="status"></div>
-<div class="play-hints"><span><kbd>物理キーボード</kbd> 専用（ソフトキーボード無効）</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span></div></div>
+<div class="play-hints"><span><kbd>物理キーボード</kbd> 専用（ソフトキーボード無効）</span><span><kbd>英数字</kbd> は直接入力OK</span><span><kbd>ローマ字</kbd> はそのまま入力・Spaceで変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span></div></div>
 <div class="card"><div class="flex space"><b>ローマ字ガイド</b><button id="toggle">ガイドを隠す</button></div>
 <div id="rm"></div><div class="legend">上段は推奨入力、下段はあなたの入力。オレンジは別の打ち方、赤は読みのずれを示します。</div></div>
 </section>
@@ -1557,6 +1557,21 @@ function type(ch){
  if(S.cells.length>400&&a===b)return;
  const t=performance.now();if(S.startT===null)S.startT=t;
  setCur(pos);S.comp=raw;
+ // Full-width Latin letters in the prompt (e.g. ＰＤＦ) can be entered
+ // directly with the corresponding half-width key, without converting kana.
+ const directUnit=!raw&&a===b?S.target.find(u=>u.a===pos):null;
+ if(directUnit&&/^[Ａ-Ｚ]$/.test(directUnit.t)){
+  const expected=String.fromCharCode(directUnit.t.charCodeAt(0)-0xFF21+65);
+  if(ch===expected){
+   saveUndo();
+   recOK(ch,S.lastT===null?null:t-S.lastT,!raw&&S.segStart.includes(pos),pos);
+   S.prevKey=ch;S.lastT=t;S.errTargetIdx=null;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;S.comp='';
+   S.cells.splice(a,b-a,{t:directUnit.t,k:directUnit.k,r:ch,fixed:true,direct:true});
+   setMsg('英字を直接入力しました。','');
+   draw(a+1);
+   return;
+  }
+ }
  const digitDirect=/^[0-9]$/.test(ch)&&!raw&&S.target.some(u=>u.a===pos&&isDigitChar(u.t)&&toHalfDigit(u.t)===ch);
  const numRun=numericRunAt(a);
  const numPos=numRun.start===a?pos:(S.cells[numRun.start].numericPos??pos);
@@ -1921,7 +1936,7 @@ inp.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229||k==='Process'||k==='Unidentified'||imeComposing){
   e.preventDefault();
   $('warn').style.display='block';
-  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボードでローマ字・英数字を入力してください。','e');
   cancelAndSyncIME();
   return;
  }
@@ -1959,14 +1974,14 @@ inp.onbeforeinput=e=>{
  e.preventDefault();
  if(e.isComposing||(e.inputType&&e.inputType.startsWith('insertComposition'))){
   $('warn').style.display='block';
-  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボードでローマ字・英数字を入力してください。','e');
   cancelAndSyncIME();
  }
 };
 inp.oncompositionstart=e=>{
  imeComposing=true;
  $('warn').style.display='block';
- setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
+ setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボードでローマ字・英数字を入力してください。','e');
  cancelAndSyncIME();
 };
 inp.oncompositionupdate=e=>{
@@ -1985,7 +2000,7 @@ inp.oninput=e=>{
   const expectedVal=join(S.cells,'t');
   if(inp.value!==expectedVal){
    $('warn').style.display='block';
-   setMsg('外付けキーボード（半角英数）以外の入力は許可されていません。','e');
+   setMsg('外付けキーボード以外の入力は許可されていません。','e');
    cancelAndSyncIME();
   }else{
    draw(S.caret);
