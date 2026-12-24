@@ -802,7 +802,6 @@ const CORPUS=[
  '円滑|えんかつ な コミュニケーション|こみゅにけーしょん を 心がけ|こころがけ 、 業務|ぎょうむ を 推進|すいしん して まいります 。',
  '決算|けっさん 発表|はっぴょう に 向けた|むけた プレリリース|ぷれりりーす の 原稿|げんこう を 確認|かくにん しました 。',
  '在庫|ざいこ 切れ|ぎれ を 防ぐ|ふせぐ ため 、 安全|あんぜん 在庫数|ざいこすう の 基準|きじゅん を 引き上げ|ひきあげ ます 。',
- 'セキュリティ|せきゅりてぃ 教育|きょういく の ｅラーニング|いーらーにんぐ を {DAY} まで に 受講|じゅこう して ください 。',
  'お取引先|おとりひきさき 様|さま へ の 年賀状|ねんがじょう と 挨拶状|あいさつじょう の 送付|そうふ リスト|りすと を 整理|せいり します 。',
  'プロジェクト|ぷろじぇくと の キックオフ|きっくおふ 会議|かいぎ を {DAY} の {TIME} に 開催|かいさい します 。',
  '経費|けいひ 削減|さくげん の ため 、 ペーパーレス|ぺーぱーれす 会議|かいぎ を 積極的|せっきょくてき に 導入|どうにゅう して います 。',
@@ -1473,7 +1472,7 @@ function alternativePrefixOK(raw){
 }
 const inp=$('inp');
 const boundaries={
- 平素:'へい/そ',ＰＤＦ:'ぴー/でぃー/えふ',ＵＲＬ:'ゆー/あーる/える',ＦＡＱ:'えふ/えー/きゅー',候補日:'こう/ほ/び',打合せ:'うち/あわ/せ',開始:'かい/し',両立:'りょう/りつ',一時:'いち/じ',競合:'きょう/ごう',ご協力:'ご/きょう/りょく',住所:'じゅう/しょ',数値:'すう/ち',通知:'つう/ち',充実:'じゅう/じつ',表示:'ひょう/じ',講座:'こう/ざ',頂戴:'ちょう/だい',柔軟:'じゅう/なん',今一度:'いま/いち/ど',前向き:'まえ/む/き',覚書:'おぼえ/がき',満足度:'まん/ぞく/ど',推移:'すい/い',英語:'えい/ご',口座:'こう/ざ',用語:'よう/ご',障害:'しょう/がい',申込書:'もうし/こみ/しょ',供給:'きょう/きゅう',お声掛け:'お/こえ/が/け',教育:'きょう/いく',ｅラーニング:'いー/ら/ー/に/ん/ぐ',積極的:'せっ/きょく/てき',重複:'ちょう/ふく',追記:'つい/き',動画:'どう/が',照合:'しょう/ごう',制度:'せい/ど',最多:'さい/た',評価:'ひょう/か',速度:'そく/ど',役立つ:'やく/だ/つ',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ'
+ 平素:'へい/そ',ＰＤＦ:'ぴー/でぃー/えふ',ＵＲＬ:'ゆー/あーる/える',ＦＡＱ:'えふ/えー/きゅー',候補日:'こう/ほ/び',打合せ:'うち/あわ/せ',開始:'かい/し',両立:'りょう/りつ',一時:'いち/じ',競合:'きょう/ごう',ご協力:'ご/きょう/りょく',住所:'じゅう/しょ',数値:'すう/ち',通知:'つう/ち',充実:'じゅう/じつ',表示:'ひょう/じ',講座:'こう/ざ',頂戴:'ちょう/だい',柔軟:'じゅう/なん',今一度:'いま/いち/ど',前向き:'まえ/む/き',覚書:'おぼえ/がき',満足度:'まん/ぞく/ど',推移:'すい/い',英語:'えい/ご',口座:'こう/ざ',用語:'よう/ご',障害:'しょう/がい',申込書:'もうし/こみ/しょ',供給:'きょう/きゅう',お声掛け:'お/こえ/が/け',教育:'きょう/いく',積極的:'せっ/きょく/てき',重複:'ちょう/ふく',追記:'つい/き',動画:'どう/が',照合:'しょう/ごう',制度:'せい/ど',最多:'さい/た',評価:'ひょう/か',速度:'そく/ど',役立つ:'やく/だ/つ',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ'
 };
 const RANK_TIERS=[
  {min:0,name:'D-（タイピング初心者）'},
@@ -1640,6 +1639,7 @@ function type(ch,isRec=false){
  const t=performance.now();if(S.startT===null)S.startT=t;
  setCur(pos);S.comp=raw;
  const digitDirect=/^[0-9]$/.test(ch)&&!raw&&S.target.some(u=>u.a===pos&&isDigitChar(u.t)&&toHalfDigit(u.t)===ch);
+ const alphaDirect=isAsciiAlpha(ch)&&!raw&&S.target.some(u=>u.a===pos&&isFullAlpha(u.t)&&u.t.toLowerCase()===toFullAlpha(ch).toLowerCase());
  const numRun=numericRunAt(a);
  const numPos=numRun.start===a?pos:(S.cells[numRun.start].numericPos??pos);
  const numericValid=numericReadingPrefix(numRun.raw+ch,numPos);
@@ -1655,7 +1655,7 @@ function type(ch,isRec=false){
    return;
   }
  }
- const rawValid=digitDirect||numericValid||evalComp(raw+ch,expRem()).ok||alternativePrefixOK(raw+ch);
+ const rawValid=digitDirect||alphaDirect||numericValid||evalComp(raw+ch,expRem()).ok||alternativePrefixOK(raw+ch);
  const valid=rawValid;
  if(!valid&&ok){
   const ek=expectedKey()||ch;recMiss(ek,ch);S.miss++;S.prevKey=null;
@@ -1672,7 +1672,7 @@ function type(ch,isRec=false){
   S.prevKey=ch;setMsg('');
  }else{S.errTargetIdx=null;S.prevKey=null;}
  S.lastT=t;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;saveUndo();
- const cells=parseCells(raw+ch);
+ const cells=alphaDirect?[{t:toFullAlpha(ch),k:toFullAlpha(ch),r:ch}]:parseCells(raw+ch);
  if(numericValid){
   const newCells=parseCells(numRun.raw+ch).map(cell=>({...cell,numericReading:true,numericPos:numPos}));
   S.cells.splice(numRun.start,b-numRun.start,...newCells);draw(numRun.start+newCells.length);
@@ -2043,7 +2043,19 @@ inp.addEventListener('keydown',e=>{
  }
  if(['Eisu','Alphanumeric','KanjiMode','Hankaku','Zenkaku','ZenkakuHankaku'].includes(k))return;
  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const isIMEBlocked=e.isComposing||k==='Process'||k==='Unidentified'||imeComposing||(e.keyCode===229&&!(isIOS&&k.length===1));
+ let resolvedKey=k;
+ if(isIOS&&(k==='Process'||k==='Unidentified'||e.keyCode===229)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  const code=e.code||'';
+  if(/^Key([A-Z])$/.test(code)){
+   const letter=code.slice(3);
+   const caps=typeof e.getModifierState==='function'&&e.getModifierState('CapsLock');
+   const isUpper=Boolean(e.shiftKey)!==Boolean(caps);
+   resolvedKey=isUpper?letter:letter.toLowerCase();
+  }else if(/^Digit([0-9])$/.test(code)&&!e.shiftKey){
+   resolvedKey=code.slice(5);
+  }
+ }
+ const isIMEBlocked=(e.isComposing&&!(isIOS&&resolvedKey.length===1))||resolvedKey==='Process'||resolvedKey==='Unidentified'||imeComposing||(e.keyCode===229&&!(isIOS&&resolvedKey.length===1));
  if(isIMEBlocked){
   e.preventDefault();
   $('warn').style.display='block';
@@ -2075,7 +2087,7 @@ inp.addEventListener('keydown',e=>{
   }
   return;
  }
- if(k.length===1){e.preventDefault();if(!e.repeat)type(k)}
+ if(resolvedKey.length===1){e.preventDefault();if(!e.repeat)type(resolvedKey)}
 });
 document.addEventListener('selectionchange',()=>{
  if(S&&!S.done&&!imeComposing&&document.activeElement===inp&&S.caret!==inp.selectionStart){S.prevKey=null;draw()}
