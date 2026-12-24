@@ -78,6 +78,7 @@ kbd{font:600 13px monospace;border:1px solid #ccd8d4;background:#fff;border-radi
 #q{margin:10px 0 20px;font-weight:600;letter-spacing:.04em}
 #q .cur{border-color:#0b8977;color:var(--green);background:#e6f9ec}
 #q .err-char{color:#dc2626;background:#fee2e2;border-radius:3px;text-decoration:underline wavy #dc2626}
+#q .case-warn{color:#b45309;background:#fef3c7;border-radius:3px;border-bottom:2px solid #f59e0b}
 .dim{color:#849b97}
 .inp-row{display:flex;align-items:stretch;gap:10px;margin-top:8px}
 .inp-wrap{flex:1;min-width:0;position:relative;background:#f9fbf9;border:1px solid #afc5be;border-radius:10px;transition:border-color .15s,box-shadow .15s}
@@ -95,6 +96,7 @@ body.playing #play #bSend{min-width:88px;padding:8px 14px;font-size:14px}
 #inpOverlay .ime-unconfirmed{border-bottom:2px solid var(--green);background:rgba(0,108,96,0.08);border-radius:2px;padding-bottom:1px}
 #inpOverlay .ime-pending{border-bottom:2px dotted var(--green);color:var(--ink);padding-bottom:1px}
 #inpOverlay .ime-error{color:#dc2626;background:#fee2e2;border-radius:3px;text-decoration:underline wavy #dc2626}
+#inpOverlay .ime-case{color:#b45309;background:#fef3c7;border-radius:3px;border-bottom:2px solid #f59e0b}
 #inpOverlay .virt-caret{display:inline-block;width:2px;height:1.25em;background:#006c60;vertical-align:-0.22em;margin:0 -1px;animation:caretBlink 1s steps(1) infinite}
 #inp:not(:focus) ~ #inpOverlay .virt-caret,.inp-wrap:not(:focus-within) #inpOverlay .virt-caret{opacity:0;animation:none}
 @keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
@@ -188,7 +190,6 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 @media (orientation: landscape) and (max-width: 1024px), (orientation: landscape) and (max-height: 560px){
  .hero{display:none !important}
 }
-/* ===== スマホ縦持ち（標準的な縦積み・バランス配置） ===== */
 @media (orientation: portrait) and (max-width: 720px){
  .hero{display:block}
  body.playing{overflow-x:hidden}
@@ -204,7 +205,6 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
  body.playing #play #bSend{min-width:74px;padding:8px 10px;font-size:13px}
  body.playing .play-hints{font-size:12px;gap:6px 10px}
 }
-
 </style></head>
 <body>
 <header>
@@ -246,7 +246,7 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 <button class="primary" id="bStart">練習を始める　→</button></div>
 <div id="homeInfo"></div></div>
 <div class="card"><div class="flex space"><b>基本操作</b><span><kbd>半角英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定 → 送信</span></div>
-<details><summary>入力と修正のコツ</summary>最初の打鍵で計測開始。漢字を含む文は Space で変換し、Enter で確定します。全文を入力して確定した状態で、もう一度 Enter（または右側の「送信」ボタン）を押すと送信・完了になります。数字は数字キー（「3」など）でも日本語の読み（「さん」＋Space）でも入力・変換できます。句点「。」はピリオドで入力してください。読点「、」の省略はミスに含まれます。<br>入力欄でクリック・ドラッグして修正できます。Backspace は左、Delete は右の文字を長押しで連続削除。Esc で未確定入力を取り消し、Ctrl＋Z で元に戻せます。</details>
+<details><summary>入力と修正のコツ</summary>最初の打鍵で計測開始。漢字を含む文は Space で変換し、Enter で確定します。全文を入力して確定した状態で、もう一度 Enter（または右側の「送信」ボタン）を押すと送信・完了になります。英略語（PDF・URL・FAQなど）は大文字・小文字どちらの直接入力でも変換でも入力でき、大小が異なると送信可能ですがミスタイプとして処理されます。数字は数字キー（「3」など）でも日本語の読み（「さん」＋Space）でも入力・変換できます。句点「。」はピリオドで入力してください。読点「、」の省略はミスに含まれます。<br>入力欄でクリック・ドラッグして修正できます。Backspace は左、Delete は右の文字を長押しで連続削除。Esc で未確定入力を取り消し、Ctrl＋Z で元に戻せます。</details>
 <div id="guide"></div></div>
 <div class="card" id="wordbookCard">
 <div class="flex space"><h2>苦手単語帳・ピックアップ</h2><div class="flex"><button class="sm" id="bGoDictFromHome">＋ 単語の追加・辞典を開く</button></div></div>
@@ -354,11 +354,11 @@ body.playing #play .legend{margin-top:6px;font-size:12px}
 <div class="flex space"><b id="prog"></b><div id="live"></div></div><div class="track"><div id="bar"></div></div>
 <div class="card"><div class="tag">問題文</div><div id="q"></div>
 <label class="tag" for="inp">入力欄</label>
-<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="物理キーボードで入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
+<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="物理キーボード（半角英数）で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
 <div id="msg" role="status"></div>
-<div class="play-hints"><span><kbd>物理キーボード</kbd> 専用（ソフトキーボード無効）</span><span><kbd>英数字</kbd> は直接入力OK</span><span><kbd>ローマ字</kbd> はそのまま入力・Spaceで変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span></div></div>
+<div class="play-hints"><span><kbd>物理キーボード</kbd> 専用（ソフトキーボード無効）</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span></div></div>
 <div class="card"><div class="flex space"><b>ローマ字ガイド</b><button id="toggle">ガイドを隠す</button></div>
-<div id="rm"></div><div class="legend">上段は推奨入力、下段はあなたの入力。オレンジは別の打ち方、赤は読みのずれを示します。</div></div>
+<div id="rm"></div><div class="legend">上段は推奨入力、下段はあなたの入力。黄色の大小違いは送信可能（ミス扱い）、オレンジは別の打ち方、赤は読みのずれを示します。</div></div>
 </section>
 <section id="result" class="hidden"></section><section id="ana" class="hidden"></section></main>
 <script>
@@ -382,18 +382,40 @@ const T={};
  nn:'ん',"n'":'ん',xn:'ん',
  xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',la:'ぁ',li:'ぃ',lu:'ぅ',le:'ぇ',lo:'ぉ',
  xya:'ゃ',xyu:'ゅ',xyo:'ょ',lya:'ゃ',lyu:'ゅ',lyo:'ょ',xtu:'っ',xtsu:'っ',ltu:'っ',ltsu:'っ',xwa:'ゎ',lwa:'ゎ',
- '-':'ー',',':'、','.':'。','[':'「',']':'」','/':'・','?':'？','!':'！','~':'～'});
+ '-':'ー',',':'、','.':'。','[':'「',']':'」','/':'・','?':'？','!':'！','~':'～','%':'％','％':'％','・':'・'});
  const Y={k:'き',s:'し',t:'ち',c:'ち',n:'に',h:'ひ',m:'み',r:'り',g:'ぎ',z:'じ',j:'じ',d:'ぢ',b:'び',p:'ぴ',f:'ふ',v:'ゔ'};
  const SM={a:'ゃ',i:'ぃ',u:'ゅ',e:'ぇ',o:'ょ'};
  for(const c in Y)for(const v in SM)T[c+'y'+v]=Y[c]+SM[v];
  for(let d=0;d<10;d++)T[String(d)]=String.fromCharCode(0xFF10+d);
- for(let c=0;c<26;c++)T[String.fromCharCode(65+c)]=String.fromCharCode(0xFF21+c);
+ for(let c=0;c<26;c++){
+  const upper=String.fromCharCode(65+c);
+  const lower=String.fromCharCode(97+c);
+  T[upper]=String.fromCharCode(0xFF21+c);
+  // Lowercase vowels are already defined above as romaji (a/i/u/e/o).
+  // Do not overwrite those kana-conversion entries with full-width Latin letters.
+  if(!'aiueo'.includes(lower)) T[lower]=String.fromCharCode(0xFF41+c);
+ }
 })();
 const KEYS=Object.keys(T);
 const PREF=new Set();for(const k of KEYS)for(let i=1;i<k.length;i++)PREF.add(k.slice(0,i));
 const INV={};for(const k of KEYS)(INV[T[k]]=INV[T[k]]||[]).push(k);
 const CONS='bcdfghjkmpqrstvwyz';
 const NEEDNN='あいうえおやゆよなにぬねのんぁぃぅぇぉゃゅょ';
+
+const isFullAlpha=c=>/^[Ａ-Ｚａ-ｚ]$/.test(c);
+const isFullUpper=c=>/^[Ａ-Ｚ]$/.test(c);
+const isAsciiAlpha=c=>/^[A-Za-z]$/.test(c);
+function toFullAlpha(ch){
+ if(/^[A-Z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-65+0xFF21);
+ if(/^[a-z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-97+0xFF41);
+ return ch;
+}
+function fullAlphaSameCase(targetFull,typedAscii){
+ if(!isFullAlpha(targetFull)||!isAsciiAlpha(typedAscii))return false;
+ const tIsUpper=isFullUpper(targetFull);
+ const aIsUpper=/^[A-Z]$/.test(typedAscii);
+ return tIsUpper===aIsUpper;
+}
 
 function conv(str,flush){
  const out=[];let p='';
@@ -413,9 +435,15 @@ function conv(str,flush){
  }
  return {chunks:out,pending:p};
 }
+function matchKanaChar(actual,expected){
+ if(actual===expected)return true;
+ if(isFullAlpha(actual)&&isFullAlpha(expected))return actual.toLowerCase()===expected.toLowerCase();
+ return false;
+}
 function feasible(P,R){
  if(!P)return true;if(!R)return false;
  for(const k of KEYS)if(k.startsWith(P)&&R.startsWith(T[k]))return true;
+ if(isAsciiAlpha(P)&&isFullAlpha(R[0])&&toFullAlpha(P).toLowerCase()===R[0].toLowerCase())return true;
  if(P==='n'&&R[0]==='ん')return true;
  if(R[0]==='っ'&&P.length===1&&CONS.includes(P)){const R2=R.slice(1);for(const k of KEYS)if(k[0]===P&&R2.startsWith(T[k]))return true;}
  return false;
@@ -425,7 +453,7 @@ function skipPunctAt(s,i){while(i<s.length&&isPunct(s[i]))i++;return i;}
 function matchExp(K,exp){
  let ki=0,ei=0;
  while(ki<K.length&&ei<exp.length){
-  if(K[ki]===exp[ei]){ki++;ei++;}
+  if(matchKanaChar(K[ki],exp[ei])){ki++;ei++;}
   else if(isPunct(exp[ei])){ei++;}
   else break;
  }
@@ -860,6 +888,14 @@ const CORPUS_INDEX=CORPUS.map((tmpl,i)=>{
 const CORPUS_P=CORPUS_INDEX.map(x=>x.baseSegs);
 
 const CHAR_READ={
+ 'ＰＤＦ':['ぴー', 'でぃー', 'えふ'],
+ 'ＵＲＬ':['ゆー', 'あーる', 'える'],
+ 'ＦＡＱ':['えふ', 'えー', 'きゅー'],
+ '４Ｋ対応':['よん', 'けー', 'たい', 'おう'],
+ '５Ｇ回線':['ご', 'じー', 'かいせん'],
+ '１００％達成':['ひゃく', 'ぱーせんと', 'たっせい'],
+ 'Ｖｅｒ．２':['ばーじょん', 'に'],
+ 'Ｖｅｒ．３':['ばーじょん', 'さん'],
  '１次対応':['いち', 'じ', 'たい', 'おう'],
  '１次面接':['いち', 'じ', 'めん', 'せつ'],
  '１営業日':['いち', 'えいぎょう', 'び'],
@@ -877,10 +913,8 @@ const CHAR_READ={
  '３ステップ':['さん', 'すてっぷ'],
  '４月期':['し', 'がつ', 'き'],
  '４象限':['よん', 'しょう', 'げん'],
- '４Ｋ対応':['よん', 'けー', 'たい', 'おう'],
  '５段階評価':['ご', 'だんかい', 'ひょう', 'か'],
  '５分前行動':['ご', 'ふん', 'まえ', 'こうどう'],
- '５Ｇ回線':['ご', 'じー', 'かいせん'],
  '６カ月点検':['ろっかげつ', 'てんけん'],
  '６時間後':['ろく', 'じかん', 'ご'],
  '７月度':['しち', 'がつ', 'ど'],
@@ -893,9 +927,9 @@ const CHAR_READ={
  '１５分単位':['じゅうごふん', 'たんい'],
  '３０日以内':['さんじゅうにち', 'いない'],
  '２４時間稼働':['にじゅうよじかん', 'かどう'],
- '１００％達成':['ひゃく', 'ぱーせんと', 'たっせい'],
- 'Ｖｅｒ．２':['ばーじょん', 'に'],
- 'Ｖｅｒ．３':['ばーじょん', 'さん'],
+ '第１':['だい', 'いち'],
+ '第２':['だい', 'に'],
+ '第３':['だい', 'さん'],
  '第１案':['だい', 'いち', 'あん'],
  '第２候補':['だい', 'に', 'こうほ'],
  '第３四半期':['だい', 'さん', 'しはん', 'き'],
@@ -941,6 +975,13 @@ for(const [d,rs] of Object.entries(SINGLE_DIGIT_READINGS)){
  if(!KANJI_DICT[d])KANJI_DICT[d]=new Set();
  if(!KANJI_DICT[fd])KANJI_DICT[fd]=new Set();
  for(const r of rs){KANJI_DICT[d].add(r);KANJI_DICT[fd].add(r);}
+}
+for(let c=0;c<26;c++){
+ const up=String.fromCharCode(0xFF21+c);
+ const lo=String.fromCharCode(0xFF41+c);
+ if(!KANJI_DICT[up])KANJI_DICT[up]=new Set();
+ KANJI_DICT[up].add(up);
+ KANJI_DICT[up].add(lo);
 }
 function syncExtraDicts(){
  for(const [ch,rs] of Object.entries(ST.extraAltReadings||{})){
@@ -1184,8 +1225,6 @@ function registerOrUpdateWord({rawT,rawR,rawSplit,rawNote,boost}){
  };
 }
 
-
-/* ====== Keyboard Environment Hint (External Hardware Keyboard Only) ====== */
 function isMacPlatform(){
  const ua=navigator.userAgent||'';
  const plt=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
@@ -1359,7 +1398,7 @@ function startSentence(segs){
  segs=segs.map(s=>({...s}));const rec=computeRec(segs);const segStart=[0];for(const s of segs)segStart.push(segStart[segStart.length-1]+s.r.length);
  S={segs,rec:rec.per,units:rec.units,reading:segs.map(s=>s.r).join(''),segStart,
     cur:0,cursor:{seg:0,off:0},comp:'',conv:null,typed:segs.map(()=>[]),
-    startT:null,endT:null,lastT:null,prevKey:null,valid:0,spaceValidCount:0,miss:0,convMiss:0,done:false};
+    startT:null,endT:null,lastT:null,prevKey:null,valid:0,actualKeys:0,spaceValidCount:0,miss:0,caseMissCounted:0,convMiss:0,done:false};
  setCur(0);
  initEditor();
 }
@@ -1426,11 +1465,15 @@ function alternativePrefixOK(raw){
  }
 
  const f=conv(raw,false),k=f.chunks.map(x=>x.k).join('');
- return [...opts].some(r=>r.startsWith(k)&&(!f.pending||[...KEYS].some(key=>key.startsWith(f.pending)&&r.slice(k.length).startsWith(T[key]))));
+ return [...opts].some(r=>{
+  const rCmp=isFullAlpha(target)?r.toLowerCase():r;
+  const kCmp=isFullAlpha(target)?k.toLowerCase():k;
+  return rCmp.startsWith(kCmp)&&(!f.pending||[...KEYS].some(key=>key.startsWith(f.pending)&&(isFullAlpha(target)?r.toLowerCase():r).slice(k.length).startsWith((isFullAlpha(target)?T[key].toLowerCase():T[key]))));
+ });
 }
 const inp=$('inp');
 const boundaries={
- 平素:'へい/そ',ＰＤＦ:'ぴー/でぃー/えふ',ＵＲＬ:'ゆー/あーる/える',候補日:'こう/ほ/び',打合せ:'うち/あわ/せ',開始:'かい/し',両立:'りょう/りつ',一時:'いち/じ',競合:'きょう/ごう',ご協力:'ご/きょう/りょく',住所:'じゅう/しょ',数値:'すう/ち',通知:'つう/ち',充実:'じゅう/じつ',表示:'ひょう/じ',講座:'こう/ざ',頂戴:'ちょう/だい',柔軟:'じゅう/なん',今一度:'いま/いち/ど',前向き:'まえ/む/き',覚書:'おぼえ/がき',満足度:'まん/ぞく/ど',推移:'すい/い',英語:'えい/ご',口座:'こう/ざ',用語:'よう/ご',障害:'しょう/がい',申込書:'もうし/こみ/しょ',供給:'きょう/きゅう',お声掛け:'お/こえ/が/け',教育:'きょう/いく',ｅラーニング:'いー/ら/ー/に/ん/ぐ',積極的:'せっ/きょく/てき',重複:'ちょう/ふく',追記:'つい/き',動画:'どう/が',照合:'しょう/ごう',制度:'せい/ど',最多:'さい/た',評価:'ひょう/か',速度:'そく/ど',役立つ:'やく/だ/つ',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ'
+ 平素:'へい/そ',ＰＤＦ:'ぴー/でぃー/えふ',ＵＲＬ:'ゆー/あーる/える',ＦＡＱ:'えふ/えー/きゅー',候補日:'こう/ほ/び',打合せ:'うち/あわ/せ',開始:'かい/し',両立:'りょう/りつ',一時:'いち/じ',競合:'きょう/ごう',ご協力:'ご/きょう/りょく',住所:'じゅう/しょ',数値:'すう/ち',通知:'つう/ち',充実:'じゅう/じつ',表示:'ひょう/じ',講座:'こう/ざ',頂戴:'ちょう/だい',柔軟:'じゅう/なん',今一度:'いま/いち/ど',前向き:'まえ/む/き',覚書:'おぼえ/がき',満足度:'まん/ぞく/ど',推移:'すい/い',英語:'えい/ご',口座:'こう/ざ',用語:'よう/ご',障害:'しょう/がい',申込書:'もうし/こみ/しょ',供給:'きょう/きゅう',お声掛け:'お/こえ/が/け',教育:'きょう/いく',ｅラーニング:'いー/ら/ー/に/ん/ぐ',積極的:'せっ/きょく/てき',重複:'ちょう/ふく',追記:'つい/き',動画:'どう/が',照合:'しょう/ごう',制度:'せい/ど',最多:'さい/た',評価:'ひょう/か',速度:'そく/ど',役立つ:'やく/だ/つ',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ'
 };
 const RANK_TIERS=[
  {min:0,name:'D-（タイピング初心者）'},
@@ -1455,16 +1498,45 @@ const RANK_TIERS=[
  {min:875,name:'SSS（競技トップレベル）'},
  {min:950,name:'SSS+（競技トップレベル）'}
 ];
+const EFF_TIERS=[
+ {min:0,name:'D-'},{min:56.4,name:'D'},{min:62.8,name:'D+'},
+ {min:69.2,name:'C-'},{min:75.6,name:'C'},{min:82.0,name:'C+'},
+ {min:88.4,name:'B-'},{min:94.8,name:'B'},{min:95.4,name:'B+'},
+ {min:96.0,name:'A-'},{min:96.5,name:'A'},{min:97.0,name:'A+'},
+ {min:97.5,name:'S-'},{min:98.0,name:'S'},{min:98.4,name:'S+'},
+ {min:98.8,name:'SS-'},{min:99.1,name:'SS'},{min:99.4,name:'SS+'},
+ {min:99.6,name:'SSS-'},{min:99.8,name:'SSS'},{min:99.9,name:'SSS+'}
+];
 const ranks=RANK_TIERS.map(t=>t.name);
 const tier=k=>{let idx=0;for(let i=0;i<RANK_TIERS.length;i++)if(k>=RANK_TIERS[i].min)idx=i;return idx;};
+const effTier=e=>{let idx=0;for(let i=0;i<EFF_TIERS.length;i++)if(e>=EFF_TIERS[i].min)idx=i;return idx;};
 const speed=k=>Math.floor(k);
+function optimalRomajiLen(segs){
+ const {units}=computeRec(segs);
+ let total=0;
+ for(const u of units){
+  if(/^[A-Za-z0-9０-９Ａ-Ｚａ-ｚ]$/.test(u.k))total+=1;
+  else total+=u.r.length;
+ }
+ return Math.max(1,total);
+}
+function calcEfficiencyPct(optLen,actualKeys){
+ if(!actualKeys||actualKeys<=0)return 100;
+ const raw=clamp(optLen/actualKeys,0.50,1);
+ const t=(1-raw)/0.50;
+ const scaled=1-0.50*Math.pow(t,1.35);
+ return +(clamp(scaled,0.50,1)*100).toFixed(1);
+}
+function calcInputSpeed(kpm,effPct){
+ return kpm*(effPct/100);
+}
 function guide(k){
- return '<details><summary>速度ランク一覧・打鍵/分の計算方法</summary><table><tr><th>打鍵/分</th><th>打鍵/秒の目安</th><th>ゲーム内ランク</th></tr>'+RANK_TIERS.map((t,i)=>{
+ return '<details><summary>ランク一覧・入力速度／打鍵速度／打鍵効率の計算方法</summary><table><tr><th>基準値（打鍵/分）</th><th>打鍵/秒の目安</th><th>ゲーム内ランク</th></tr>'+RANK_TIERS.map((t,i)=>{
   const nxt=RANK_TIERS[i+1];
   const rangeStr=nxt?`${t.min}〜${nxt.min-1}`:`${t.min}〜`;
   const kpsStr=nxt?`${(t.min/60).toFixed(1)}〜${((nxt.min-1)/60).toFixed(1)} 回/秒`:`${(t.min/60).toFixed(1)} 回/秒〜`;
   return `<tr class="${i===tier(k)?'current':''}"><td>${rangeStr}</td><td>${kpsStr}</td><td>${t.name}</td></tr>`;
- }).join('')+'</table><small>最初の文字入力から全文確定までの時間を計測し、完成した文章に残ったローマ字・記号の1入力（1打鍵）と、正しく変換した際の Space キー（1回につき1打鍵）を合計し、計測時間から1分あたりの打鍵数（打鍵/分）を計算します（小数点以下切り捨て）。Enter・削除キーと問題間の待ち時間は除きます。ランクはこのゲーム独自の目安です。</small></details>';
+ }).join('')+'</table><small><b>入力速度（メイン）</b>＝打鍵速度×(打鍵効率÷100)。<b>打鍵効率（サブ）</b>＝推奨ローマ字最短文字数（英数字は1文字）÷実入力キー数（誤タイプ・Backspace・Deleteを含む。Space・Enter・矢印除く）の比率（50%以下を最低評価）を非線形カーブ（高効率帯は緩やか・低効率帯は急勾配）で50%〜100%にマッピング（最大5割減・80%付近で約1.5割減）。<b>打鍵速度（サブ）</b>＝有効打鍵数÷計測時間×60。</small></details>';
 }
 $('guide').innerHTML=guide();
 $('toggle').onclick=()=>{const hide=$('rm').classList.toggle('hidden');$('rm').style.display=hide?'none':'';$('toggle').textContent=hide?'ガイドを表示':'ガイドを隠す'};
@@ -1493,12 +1565,18 @@ function readings(s){
  return res?res.path:[s.r];
 }
 function initEditor(){
- S.cells=[];S.undo=[];S.redo=[];S.target=[];S.caret=0;S.errTargetIdx=null;S.errTargets=new Set();S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;
+ S.cells=[];S.undo=[];S.redo=[];S.target=[];S.caret=0;S.errTargetIdx=null;S.errTargets=new Set();S.caseTargets=new Set();S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;
  let a=0;
  S.segs.forEach((s,i)=>{
   const chars=Array.from(s.t);
-  readings(s).forEach((k,j)=>{
-   S.target.push({t:chars[j]??s.t,k,a,i});a+=k.length;
+  let parts=readings(s);
+  if(parts.length!==chars.length){
+   parts=chars.map((_,idx)=>idx===0?s.r:'');
+  }
+  chars.forEach((ch,j)=>{
+   const k=parts[j]??'';
+   S.target.push({t:ch,k,a,i});
+   a+=k.length;
   });
  });
  inp.value='';inp.readOnly=true;inp.setAttribute('inputmode','none');
@@ -1531,6 +1609,8 @@ function context(a){
   const target=S.target.find(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(cell.k)&&toHalfDigit(u.t)===toHalfDigit(cell.k));
   if(target){p+=target.k.length;continue;}
   if(S.reading.startsWith(cell.k,p)){p+=cell.k.length;continue;}
+  const alphaTarget=S.target.find(u=>u.a===p&&isFullAlpha(u.t)&&isFullAlpha(cell.k)&&u.t.toLowerCase()===cell.k.toLowerCase());
+  if(alphaTarget){p+=alphaTarget.k.length;continue;}
   ok=false;break;
  }
  return {l,raw,pos:p,ok};
@@ -1540,6 +1620,7 @@ function numericReadingPrefix(raw,pos){
  if(idx<0||!raw)return false;
  const span=getDigitSpanAtTarget(idx);
  if(!span)return false;
+ if(span.len===1&&!isDigitChar(S.target[idx].k))return false;
  const parsed=conv(raw,false);
  const kana=parsed.chunks.map(x=>x.k).join('');
  return span.readings.some(reading=>{
@@ -1552,32 +1633,16 @@ function numericRunAt(a){
  while(start>0&&!S.cells[start-1].fixed&&S.cells[start-1].numericReading)start--;
  return {start,raw:join(S.cells.slice(start,a),'r')};
 }
-function type(ch){
+function type(ch,isRec=false){
+ if(!isRec&&S)S.actualKeys=(S.actualKeys||0)+1;
  const a=inp.selectionStart,b=inp.selectionEnd,{l,raw,pos,ok}=context(a);
  if(S.cells.length>400&&a===b)return;
  const t=performance.now();if(S.startT===null)S.startT=t;
  setCur(pos);S.comp=raw;
- // Full-width Latin letters in the prompt (e.g. ＰＤＦ) can be entered
- // directly with the corresponding half-width key, without converting kana.
- const directUnit=!raw&&a===b?S.target.find(u=>u.a===pos):null;
- if(directUnit&&/^[Ａ-Ｚ]$/.test(directUnit.t)){
-  const expected=String.fromCharCode(directUnit.t.charCodeAt(0)-0xFF21+65);
-  if(ch===expected){
-   saveUndo();
-   recOK(ch,S.lastT===null?null:t-S.lastT,!raw&&S.segStart.includes(pos),pos);
-   S.prevKey=ch;S.lastT=t;S.errTargetIdx=null;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;S.comp='';
-   S.cells.splice(a,b-a,{t:directUnit.t,k:directUnit.k,r:ch,fixed:true,direct:true});
-   setMsg('英字を直接入力しました。','');
-   draw(a+1);
-   return;
-  }
- }
  const digitDirect=/^[0-9]$/.test(ch)&&!raw&&S.target.some(u=>u.a===pos&&isDigitChar(u.t)&&toHalfDigit(u.t)===ch);
  const numRun=numericRunAt(a);
  const numPos=numRun.start===a?pos:(S.cells[numRun.start].numericPos??pos);
  const numericValid=numericReadingPrefix(numRun.raw+ch,numPos);
- // A completed numeric pronunciation can be followed immediately by the next word.
- // Commit only when the next key is no longer part of that pronunciation.
  if(!numericValid&&numRun.start<a){
   const idx=S.target.findIndex(u=>u.a===numPos&&isDigitChar(u.t));
   const span=idx>=0?getDigitSpanAtTarget(idx):null;
@@ -1586,23 +1651,12 @@ function type(ch){
    const u=S.target[idx];
    S.cells.splice(numRun.start,a-numRun.start,{t:u.t,k:u.k,r:numRun.raw,fixed:true,spaceUnconfirmed:true});
    draw(numRun.start+1);
-   type(ch);
+   type(ch,true);
    return;
   }
  }
  const rawValid=digitDirect||numericValid||evalComp(raw+ch,expRem()).ok||alternativePrefixOK(raw+ch);
- let caseBlocked=false;
- if(rawValid){
-  const eTest=evalComp(raw+ch,expRem());
-  const {expPos:epTest}=matchExp(eTest.K,expRem());
-  const checkPos=pos+epTest;
-  const uChk=unitAt(checkPos);
-  if(uChk&&/^[Ａ-Ｚ]$/.test(uChk.k)){
-   const halfReq=String.fromCharCode(uChk.k.charCodeAt(0)-0xFF21+65);
-   if((raw+ch)===halfReq.toLowerCase()&&ch!==halfReq)caseBlocked=true;
-  }
- }
- const valid=rawValid&&!caseBlocked;
+ const valid=rawValid;
  if(!valid&&ok){
   const ek=expectedKey()||ch;recMiss(ek,ch);S.miss++;S.prevKey=null;
   const {expPos}=matchExp(evalComp(raw,expRem()).K,expRem());
@@ -1610,7 +1664,6 @@ function type(ch){
   const hit=S.target.findIndex(u=>errPos>=u.a&&errPos<u.a+u.k.length);
   const targetIdx=hit>=0?hit:S.target.findIndex(u=>u.a+u.k.length>pos);
   S.errTargetIdx=targetIdx;
-  if(targetIdx>=0)S.errTargets.add(targetIdx);
   setMsg('読みを確認してください。入力したキー「'+ch+'」'+(G.block?'は無視しました。':''),'e');
   if(G.block){draw();return}
  }else if(ok){
@@ -1619,19 +1672,47 @@ function type(ch){
   S.prevKey=ch;setMsg('');
  }else{S.errTargetIdx=null;S.prevKey=null;}
  S.lastT=t;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;saveUndo();
- // Keep previous conversion candidates unconfirmed until Enter.
  const cells=parseCells(raw+ch);
  if(numericValid){
-  // Keep all letters of a candidate together, including completed kana.
-  const newCells=[...numRun.raw+ch].map(c=>({t:c,k:c,r:c,numericReading:true,numericPos:numPos}));
+  const newCells=parseCells(numRun.raw+ch).map(cell=>({...cell,numericReading:true,numericPos:numPos}));
   S.cells.splice(numRun.start,b-numRun.start,...newCells);draw(numRun.start+newCells.length);
  }else{S.cells.splice(l,b-l,...cells);draw(l+cells.length);}
+}
+function reconvertUnfixedAround(pos){
+ if(!S||!S.cells.length)return pos;
+ let start=pos;
+ while(start>0&&!S.cells[start-1].fixed)start--;
+ let end=pos;
+ while(end<S.cells.length&&!S.cells[end].fixed)end++;
+ if(start>=end)return pos;
+ const run=S.cells.slice(start,end);
+ const relCursor=pos-start;
+ const rawBefore=join(run.slice(0,relCursor),'r');
+ const rawAfter=join(run.slice(relCursor),'r');
+ const rawTotal=rawBefore+rawAfter;
+ const parsed=parseCells(rawTotal);
+ if(run.some(c=>c.numericReading)){
+  const numPos=run.find(c=>c.numericPos!==undefined)?.numericPos;
+  if(numPos!==undefined&&numericReadingPrefix(rawTotal,numPos)){
+   for(const cell of parsed){cell.numericReading=true;cell.numericPos=numPos;}
+  }
+ }
+ S.cells.splice(start,end-start,...parsed);
+ let accR=0,newRel=parsed.length;
+ for(let i=0;i<parsed.length;i++){
+  if(accR>=rawBefore.length){newRel=i;break;}
+  accR+=parsed[i].r.length;
+ }
+ return start+newRel;
 }
 function erase(back){
  let a=inp.selectionStart,b=inp.selectionEnd;
  if(a===b){if(back)a--;else b++}
  if(a<0||b>S.cells.length)return;
- saveUndo();S.cells.splice(a,b-a);S.prevKey=null;S.errTargetIdx=null;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');draw(a);
+ S.actualKeys=(S.actualKeys||0)+1;
+ saveUndo();S.cells.splice(a,b-a);
+ const nextCaret=reconvertUnfixedAround(a);
+ S.prevKey=null;S.errTargetIdx=null;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');draw(nextCaret);
 }
 function convert(space){
  if(S.cells.some(c=>c.numericReading)){
@@ -1663,12 +1744,9 @@ function convert(space){
    for(const k of options){
     const len=c.fixed?1:k.length;
     if(i+len>n)continue;
-    if(c.fixed?(c.t!==u.t||c.k!==u.k):cells.slice(i,i+len).some((x,h)=>x.fixed||x.k!==k[h]))continue;
-    if(!c.fixed&&/^[Ａ-Ｚ]$/.test(u.t)&&k===u.t){
-     const halfReq=String.fromCharCode(u.t.charCodeAt(0)-0xFF21+65);
-     if(cells[i].r!==halfReq)continue;
-    }
-    const next=dp[i+len][j+1]+(k===u.k?0:.1);
+    if(c.fixed?(c.t!==u.t&&!(isFullAlpha(c.t)&&isFullAlpha(u.t)&&c.t.toLowerCase()===u.t.toLowerCase())):cells.slice(i,i+len).some((x,h)=>x.fixed||!matchKanaChar(x.k,k[h])))continue;
+    const casePen=(isFullAlpha(u.t)&&isAsciiAlpha(cells[i].r)&&!fullAlphaSameCase(u.t,cells[i].r))?0.05:0;
+    const next=dp[i+len][j+1]+(matchKanaChar(k,u.k)?0:.1)+casePen;
     if(next<=cost){cost=next;move=len;tStep=1;}
    }
    if(!c.fixed&&isDigitChar(u.t)&&toHalfDigit(c.k)===toHalfDigit(u.t)){
@@ -1709,7 +1787,10 @@ function convert(space){
      out.push({t:tu.t,k:tu.k,r:sIdx===0?totalR:'',fixed:true,spaceUnconfirmed:isSpUnconf});
     }
    }else{
-    out.push({t:u.t,k:u.k,r:join(cells.slice(i,i+mv),'r'),fixed:true,spaceUnconfirmed:isSpUnconf});
+    const sliceCells=cells.slice(i,i+mv);
+    const rJoined=join(sliceCells,'r');
+    const caseDiff=isFullAlpha(u.t)&&isAsciiAlpha(rJoined)&&!fullAlphaSameCase(u.t,rJoined);
+    out.push({t:u.t,k:u.k,r:rJoined,fixed:true,spaceUnconfirmed:isSpUnconf,caseDiff});
    }
    i+=mv;j+=tStep;
   }else{first??=out.length;out.push(cells[i++]);errors++}
@@ -1725,14 +1806,19 @@ function convert(space){
  });
  S.cells=out;draw(caret);
  if(!errors&&j===m&&S.startT!==null){
+  const caseDiffCount=out.filter(c=>c.caseDiff).length;
   if(space){
    if(changedBySpace)S.spaceValidCount=(S.spaceValidCount||0)+1;
-   setMsg('変換しました。Enter で確定し、もう一度 Enter（または「送信」ボタン）で送信します。');
+   setMsg(caseDiffCount
+    ?'変換しました（大文字・小文字の違いは送信時にミスとして処理されます）。Enter で確定し、もう一度 Enter（または「送信」ボタン）で送信します。'
+    :'変換しました。Enter で確定し、もう一度 Enter（または「送信」ボタン）で送信します。');
   }else{
    for(const c of S.cells)c.spaceUnconfirmed=false;
    S.readyToSend=true;S.endT=performance.now();S.pendingOmittedPunct=omitted;
    draw(caret);
-   setMsg('全文確定しました！ Enter または右の「送信」ボタンで送信してください。','ok');
+   setMsg(caseDiffCount
+    ?'全文確定しました（大文字・小文字の違いあり／送信可能・ミス扱い）。Enter または右の「送信」ボタンで送信してください。'
+    :'全文確定しました！ Enter または右の「送信」ボタンで送信してください。','ok');
   }
   return;
  }
@@ -1745,6 +1831,26 @@ function convert(space){
   setMsg(out.length?(space?'変換しました。続けて入力するか Enter で確定してください。':'確定しました。続けて入力してください。'):'');
  }
 }
+function applyCaseMissPenalties(){
+ const diffCells=S.cells.filter(c=>c.caseDiff);
+ const diffCount=diffCells.length;
+ if(diffCount<=0)return;
+ const delta=diffCount-(S.caseMissCounted||0);
+ if(delta>0){
+  S.miss+=delta;
+  if(!(G&&G.noSaveMiss)){
+   ST.totMiss+=delta;
+   for(const c of diffCells.slice(S.caseMissCounted||0)){
+    const ek=c.t;
+    const typed=c.r||c.t;
+    const k=ST.keys[ek]||(ST.keys[ek]={n:0,miss:0});
+    k.miss++;
+    ST.mistype[ek+'→'+typed]=(ST.mistype[ek+'→'+typed]||0)+1;
+   }
+  }
+  S.caseMissCounted=diffCount;
+ }
+}
 function submitSentence(){
  if(!G||!S||S.done)return;
  const hasUnconfirmed=S.cells.some(c=>!c.fixed||c.spaceUnconfirmed||c.pending);
@@ -1755,6 +1861,7 @@ function submitSentence(){
  if(S.readyToSend&&S.startT!==null){
   const omitted=S.pendingOmittedPunct||0;
   recordOmittedPunct(omitted);
+  applyCaseMissPenalties();
   S.valid=join(S.cells,'r').length+(S.spaceValidCount||0);
   finishSentence(omitted>0);
   return;
@@ -1770,18 +1877,19 @@ function draw(a,b=a){
  S.caret=inp.selectionStart;
  const x=context(S.caret);setCur(x.pos);
  const typed=S.segs.map(()=>[]);let p=0,bad=false;
- const matchedUpTo=new Set();
+ S.errTargets=new Set();
+ S.caseTargets=new Set();
  for(let ci=0;ci<S.cells.length;ci++){
   const c=S.cells[ci];
   if(!isPunct(c.k)&&!bad)p=skipPunctAt(S.reading,p);
   let stepBad=false;
+  let stepCaseDiff=!!c.caseDiff;
   if(c.numericReading){
    let st=ci,en=ci;
    while(st>0&&S.cells[st-1].numericReading)st--;
    while(en<S.cells.length&&S.cells[en].numericReading)en++;
    stepBad=!numericReadingPrefix(join(S.cells.slice(st,en),'r'),c.numericPos);
   }else if(c.pending){
-   // Evaluate the entire unfinished romaji sequence, not each letter separately.
    let begin=ci,end,pendStr='';
    while(begin>0&&S.cells[begin-1].pending)begin--;
    end=begin;
@@ -1803,13 +1911,13 @@ function draw(a,b=a){
    if(!pendOk)stepBad=true;
   }else{
    const directDigit=S.target.some(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(c.k)&&toHalfDigit(u.t)===toHalfDigit(c.k));
-   stepBad=!directDigit&&!S.reading.startsWith(c.k,p);
-   if(!stepBad&&c.k.length===1&&/^[Ａ-Ｚ]$/.test(c.k)){
-    const uMatch=S.target.findIndex(u=>p>=u.a&&p<u.a+u.k.length&&u.t===c.k);
-    if(uMatch>=0){
-     const uObj=S.target[uMatch];
-     const halfReq=String.fromCharCode(uObj.t.charCodeAt(0)-0xFF21+65);
-     if(c.r!==halfReq)stepBad=true;
+   const directAlpha=S.target.some(u=>u.a===p&&isFullAlpha(u.t)&&isFullAlpha(c.k)&&u.t.toLowerCase()===c.k.toLowerCase());
+   stepBad=!directDigit&&!directAlpha&&!S.reading.startsWith(c.k,p);
+   if(!stepBad&&isFullAlpha(c.k)&&isAsciiAlpha(c.r)){
+    const uMatch=S.target.find(u=>p>=u.a&&p<u.a+u.k.length&&isFullAlpha(u.t));
+    if(uMatch&&!fullAlphaSameCase(uMatch.t,c.r)){
+     stepCaseDiff=true;
+     c.caseDiff=true;
     }
    }
   }
@@ -1819,16 +1927,15 @@ function draw(a,b=a){
    const hit=S.target.findIndex(u=>p>=u.a&&p<u.a+u.k.length);
    const errIdx=hit>=0?hit:S.target.findIndex(u=>u.a+u.k.length>p);
    if(errIdx>=0)S.errTargets.add(errIdx);
+  }else if(stepCaseDiff){
+   const hit=S.target.findIndex(u=>p>=u.a&&p<u.a+u.k.length);
+   if(hit>=0)S.caseTargets.add(hit);
   }
   const bucket=typed[segAt(p)];
   bucket.push({k:c.k,r:c.flick?'':c.r,bad:c.flick?false:bad,pend:c.pending,flick:!!c.flick});
   if(!bad&&!c.pending&&!c.numericReading){
    const numericTarget=S.target.find(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(c.k)&&toHalfDigit(u.t)===toHalfDigit(c.k));
    const consumed=numericTarget?numericTarget.k.length:c.k.length;
-   for(let posK=p;posK<p+consumed;posK++){
-    const tIdx=S.target.findIndex(u=>posK>=u.a&&posK<u.a+u.k.length);
-    if(tIdx>=0)matchedUpTo.add(tIdx);
-   }
    p+=consumed;
   }
  }
@@ -1842,6 +1949,7 @@ function draw(a,b=a){
     const c=S.cells[idx];
     const ch=esc(c.t);
     if(c._err)parts.push(`<span class="ime-error">${ch}</span>`);
+    else if(c.caseDiff)parts.push(`<span class="ime-case">${ch}</span>`);
     else if(c.fixed&&!c.spaceUnconfirmed)parts.push(`<span>${ch}</span>`);
     else if(c.pending)parts.push(`<span class="ime-pending">${ch}</span>`);
     else parts.push(`<span class="ime-unconfirmed">${ch}</span>`);
@@ -1850,21 +1958,16 @@ function draw(a,b=a){
   ov.innerHTML=parts.join('');
   ov.scrollTop=inp.scrollTop;
  }
- for(const tIdx of matchedUpTo){
-  if(tIdx<=S.target.findIndex(u=>x.pos>=u.a&&x.pos<u.a+u.k.length)&&!bad){
-   S.errTargets.delete(tIdx);
-  }
- }
+
  S.typed=typed;
  $('q').innerHTML=S.target.map((u,idx)=>{
   const isErr=!S.done&&(S.errTargets.has(idx)||S.errTargetIdx===idx);
-  const cls=isErr?'err-char':(S.done||u.a+u.k.length<=x.pos?'dim':u.a<=x.pos?'cur':'');
+  const isCase=!S.done&&!isErr&&S.caseTargets.has(idx);
+  const cls=isErr?'err-char':isCase?'case-warn':(S.done||u.a+u.k.length<=x.pos?'dim':u.a<=x.pos?'cur':'');
   return `<span class="${cls}">${esc(u.t)}</span>`;
  }).join('');
- // Recompute send readiness from the current confirmed text, not from the
- // last Enter event. Deleting a stray unconfirmed character restores readiness.
  const confirmedOnly=S.cells.length>0&&S.cells.every(c=>c.fixed&&!c.spaceUnconfirmed&&!c.pending);
- const matchesAnswer=confirmedOnly&&S.cells.length===S.target.length&&S.cells.every((c,i)=>c.t===S.target[i].t);
+ const matchesAnswer=confirmedOnly&&S.cells.length===S.target.length&&S.cells.every((c,i)=>matchKanaChar(c.t,S.target[i].t));
  if(matchesAnswer&&!S.done&&S.startT!==null){
   if(!S.readyToSend){S.readyToSend=true;S.endT=performance.now();S.pendingOmittedPunct=0;}
  }else if(!confirmedOnly){S.readyToSend=false;S.endT=null;}
@@ -1910,7 +2013,6 @@ if(window.visualViewport){
   const vv=window.visualViewport;
   if(!G||!S||S.done){baseVVHeight=vv.height;return;}
   if(vv.height>baseVVHeight)baseVVHeight=vv.height;
-  // On mobile/tablet, if viewport height drops by >25% while focused without orientation change, a software keyboard opened
   if(document.activeElement===inp && baseVVHeight-vv.height>140 && window.innerWidth>=window.innerHeight){
    $('warn').style.display='block';
    setMsg('ソフトウェアキーボードが検出されました。物理キーボードを接続して入力してください。','e');
@@ -1931,12 +2033,21 @@ inp.addEventListener('keydown',e=>{
   S.prevKey=null;draw();
   return;
  }
+ const isSpace=k===' '||k==='\u3000'||k==='Spacebar'||e.code==='Space';
+ if(isSpace){
+  e.preventDefault();
+  imeComposing=false;
+  $('warn').style.display='none';
+  if(!e.repeat)convert(true);
+  return;
+ }
  if(['Eisu','Alphanumeric','KanjiMode','Hankaku','Zenkaku','ZenkakuHankaku'].includes(k))return;
- // Block software keyboard / IME composition events (keyCode 229 / Process / Unidentified)
- if(e.isComposing||e.keyCode===229||k==='Process'||k==='Unidentified'||imeComposing){
+ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isIMEBlocked=e.isComposing||k==='Process'||k==='Unidentified'||imeComposing||(e.keyCode===229&&!(isIOS&&k.length===1));
+ if(isIMEBlocked){
   e.preventDefault();
   $('warn').style.display='block';
-  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボードでローマ字・英数字を入力してください。','e');
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
   cancelAndSyncIME();
   return;
  }
@@ -1955,7 +2066,6 @@ inp.addEventListener('keydown',e=>{
   saveUndo();const a=S.cells.slice(0,inp.selectionStart).filter(c=>c.fixed).length;
   S.cells=S.cells.filter(c=>c.fixed).map(c=>({...c,spaceUnconfirmed:false}));S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');S.prevKey=null;S.errTargetIdx=null;draw(a);return;
  }
- if(k===' '){e.preventDefault();if(!e.repeat)convert(true);return}
  if(k==='Enter'){
   e.preventDefault();
   if(!e.repeat){
@@ -1974,14 +2084,14 @@ inp.onbeforeinput=e=>{
  e.preventDefault();
  if(e.isComposing||(e.inputType&&e.inputType.startsWith('insertComposition'))){
   $('warn').style.display='block';
-  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボードでローマ字・英数字を入力してください。','e');
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
   cancelAndSyncIME();
  }
 };
 inp.oncompositionstart=e=>{
  imeComposing=true;
  $('warn').style.display='block';
- setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボードでローマ字・英数字を入力してください。','e');
+ setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
  cancelAndSyncIME();
 };
 inp.oncompositionupdate=e=>{
@@ -2000,7 +2110,7 @@ inp.oninput=e=>{
   const expectedVal=join(S.cells,'t');
   if(inp.value!==expectedVal){
    $('warn').style.display='block';
-   setMsg('外付けキーボード以外の入力は許可されていません。','e');
+   setMsg('外付けキーボード（半角英数）以外の入力は許可されていません。','e');
    cancelAndSyncIME();
   }else{
    draw(S.caret);
@@ -2012,13 +2122,40 @@ inp.addEventListener('scroll',()=>{const ov=$('inpOverlay');if(ov)ov.scrollTop=i
 function finishSentence(omittedPeriod=false){
  S.done=true;const el=((S.endT??performance.now())-(S.startT??performance.now()))/1000;
  const kpm=el>0?S.valid/el*60:0;const acc=S.valid+S.miss?S.valid/(S.valid+S.miss)*100:100;
+ const optLen=optimalRomajiLen(S.segs);
+ const actualKeys=Math.max(1,S.actualKeys||S.valid||optLen);
+ const effPct=calcEfficiencyPct(optLen,actualKeys);
+ const inputSpeed=calcInputSpeed(kpm,effPct);
  for(const u of S.units)ST.kanaSeen[u.k]=(ST.kanaSeen[u.k]||0)+1;
- S.segs.forEach((s,i)=>{for(const g of diffGroups(S.rec[i],S.typed[i]))if(g.typed&&!g.same&&g.kana===g.actKana&&g.act.length>=g.rec.length){const id=g.kana+'|'+g.act+'|'+g.rec;const im=ST.improve[id]||(ST.improve[id]={kana:g.kana,act:g.act,rec:g.rec,n:0});im.n++;}});
+ S.segs.forEach((s,i)=>{
+  for(const g of diffGroups(S.rec[i],S.typed[i])){
+   if(!g.typed||g.same||g.kana!==g.actKana||g.act.length<g.rec.length)continue;
+   if(g.kana.endsWith('ん')&&g.kana.length>=2){
+    const id='〇＋ん|nn|n';
+    const im=ST.improve[id]||(ST.improve[id]={kana:'〇＋ん',act:'nn',rec:'n',n:0});
+    im.n++;
+    continue;
+   }
+   if(g.kana==='ん'){
+    const nActs=g.act.split('nn').length-1;
+    const nRecs=g.rec.split('nn').length-1;
+    if(nActs>nRecs){
+     const id='〇＋ん|nn|n';
+     const im=ST.improve[id]||(ST.improve[id]={kana:'〇＋ん',act:'nn',rec:'n',n:0});
+     im.n+=(nActs-nRecs);
+    }
+    continue;
+   }
+   const id=g.kana+'|'+g.act+'|'+g.rec;
+   const im=ST.improve[id]||(ST.improve[id]={kana:g.kana,act:g.act,rec:g.rec,n:0});
+   im.n++;
+  }
+ });
  for(const c of S.cells)c.spaceUnconfirmed=false;
- G.results.push({title:join(S.segs,"t"),kpm,acc,miss:S.miss,convMiss:S.convMiss,valid:S.valid,sec:el});
+ G.results.push({title:join(S.segs,"t"),kpm,effPct,inputSpeed,optLen,actualKeys,acc,miss:S.miss,convMiss:S.convMiss,valid:S.valid,sec:el});
  if(!(G&&G.noSaveMiss))save();inp.readOnly=true;draw();
  const note=omittedPeriod?`（読点「、」の打ち忘れ ${S.omittedPunct||1}回 をミスとして記録）`:'';
- setMsg(`完了！${note}　速度 ${Math.floor(kpm)} 打鍵/分　正確率 ${acc.toFixed(1)}%　ミス ${S.miss}　変換・確定ミス ${S.convMiss}`,'ok');
+ setMsg(`完了！${note}　入力速度 ${Math.floor(inputSpeed)}　打鍵速度 ${Math.floor(kpm)} 打鍵/分　打鍵効率 ${effPct.toFixed(1)}%　ミス ${S.miss}`,'ok');
  const done=S;setTimeout(()=>{if(S===done)nextSentence()},1000);
 }
 function diffGroups(rec,act){
@@ -2050,10 +2187,22 @@ function analysisHTML(){
  const pk=Object.keys(ST.pauses).filter(k=>(ST.kanaSeen[k]||0)>=3).map(k=>[k,ST.pauses[k],ST.kanaSeen[k],ST.pauses[k]/ST.kanaSeen[k]]).sort((a,b)=>b[3]-a[3]).slice(0,8).map(r=>[r[0],r[1],r[2],(r[3]*100).toFixed(0)+'%']);
  h+='<h3>文節の途中で手が止まりやすい文字</h3>'+tbl(['文字','停止','出現','停止率'],pk);
  h+='</div></div>';
- const im=Object.values(ST.improve).map(x=>({...x,d:x.act.length-x.rec.length})).sort((a,b)=>b.n*(b.d+0.5)-a.n*(a.d+0.5)).slice(0,10).map(x=>[x.kana,x.act,x.rec,x.d>0?`${x.d}打鍵減`:'同じ打鍵数（運指が楽）',x.n]);
+ const imMerged=new Map();
+ for(const x of Object.values(ST.improve)){
+  const isN=x.kana==='〇＋ん'||x.kana==='ん（n入力）'||(x.kana.endsWith('ん')&&x.kana.length>=2)||x.kana==='ん';
+  const key=isN?'__MARU_N__':(x.kana+'|'+x.act+'|'+x.rec);
+  const prev=imMerged.get(key);
+  if(prev)prev.n+=x.n;
+  else imMerged.set(key,isN?{kana:'〇＋ん',act:'nn',rec:'n',n:x.n}:{...x});
+ }
+ const im=[...imMerged.values()].map(x=>({...x,d:x.act.length-x.rec.length})).sort((a,b)=>b.n*(b.d+0.5)-a.n*(a.d+0.5)).slice(0,10).map(x=>[x.kana,x.act,x.rec,x.d>0?`${x.d}打鍵減`:'同じ打鍵数（運指が楽）',x.n]);
  h+='<h3>速度を改善できる可能性がある入力方法</h3>'+tbl(['かな','あなたの入力','推奨','効果','回数'],im);
- const hs=ST.sessions.slice(-10).reverse().map(s=>[s.d,{weak:'弱点優先',random:'ランダム',drill:'ドリル',wordFocus:'単語集中'}[s.mode]||s.mode,s.n,Math.floor(s.kpm)+' 打鍵/分',(s.kpm/60).toFixed(2)+' 回/秒',s.acc+'%']);
- h+='<h3>最近の練習履歴</h3>'+tbl(['日時','モード','文数','打鍵/分','打鍵/秒','正確率'],hs);
+ const hs=ST.sessions.slice(-10).reverse().map(s=>{
+  const eff=typeof s.effPct==='number'?s.effPct:100;
+  const isp=typeof s.inputSpeed==='number'?s.inputSpeed:calcInputSpeed(s.kpm||0,eff);
+  return [s.d,{weak:'弱点優先',random:'ランダム',drill:'ドリル',wordFocus:'単語集中'}[s.mode]||s.mode,s.n,Math.floor(isp)+'（'+ranks[tier(isp)].split('（')[0]+'）',Math.floor(s.kpm||0)+' 打鍵/分',eff.toFixed(1)+'%（'+EFF_TIERS[effTier(eff)].name+'）',s.acc+'%'];
+ });
+ h+='<h3>最近の練習履歴</h3>'+tbl(['日時','モード','文数','入力速度（メイン）','打鍵速度','打鍵効率','正確率'],hs);
  h+='<p style="margin-top:14px"><button id="bExport">記録・単語データを書き出す（JSON）</button> <button id="bImport">記録・単語データを読み込む（JSON）</button> <input id="importFile" type="file" accept=".json,application/json" style="display:none"> <button id="bReset">記録をすべて消去</button></p></div>';
  return h;
 }
@@ -2099,22 +2248,27 @@ function bindAna(){
 }
 function openAna(){G=null;S=null;$('ana').innerHTML=analysisHTML();bindAna();show('ana');}
 function endSession(){
- const R=G.results;const tot=R.reduce((a,r)=>({v:a.v+r.valid,m:a.m+r.miss,s:a.s+r.sec,c:a.c+r.convMiss}),{v:0,m:0,s:0,c:0});
+ const R=G.results;const tot=R.reduce((a,r)=>({v:a.v+r.valid,m:a.m+r.miss,s:a.s+r.sec,c:a.c+r.convMiss,opt:a.opt+(r.optLen||0),act:a.act+(r.actualKeys||0)}),{v:0,m:0,s:0,c:0,opt:0,act:0});
  const kpm=tot.s?tot.v/tot.s*60:0,acc=tot.v+tot.m?tot.v/(tot.v+tot.m)*100:100;
+ const effPct=calcEfficiencyPct(tot.opt,tot.act);
+ const inputSpeed=calcInputSpeed(kpm,effPct);
  const d=new Date();const ds=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
- const k=speed(kpm),i=tier(k),curMin=RANK_TIERS[i].min,nextMin=i<RANK_TIERS.length-1?RANK_TIERS[i+1].min:curMin;
- const pct=i===RANK_TIERS.length-1?100:Math.min(100,Math.max(0,((k-curMin)/(nextMin-curMin))*100));
- const best=Math.max(0,...ST.sessions.map(s=>Math.floor(s.kpm||0)));
- if(!(G&&G.noSaveMiss)){ST.sessions.push({d:ds,mode:G.mode,n:R.length,kpm:k,acc:+acc.toFixed(1)});if(ST.sessions.length>200)ST.sessions.shift();save();}
- $('result').innerHTML=`<div class="hero"><div class="tag">RESULT　 /　${R.length} 文完了　${k>best?'自己ベスト更新！':''}</div>
- <div class="flex space"><h2>${ranks[i]}</h2><div><strong>${k}</strong> 打鍵/分</div></div>
+ const mainVal=speed(inputSpeed),i=tier(mainVal),curMin=RANK_TIERS[i].min,nextMin=i<RANK_TIERS.length-1?RANK_TIERS[i+1].min:curMin;
+ const pct=i===RANK_TIERS.length-1?100:Math.min(100,Math.max(0,((mainVal-curMin)/(nextMin-curMin))*100));
+ const spdVal=speed(kpm),spdTier=tier(spdVal),eTier=effTier(effPct);
+ const best=Math.max(0,...ST.sessions.map(s=>Math.floor(typeof s.inputSpeed==='number'?s.inputSpeed:(s.kpm||0))));
+ if(!(G&&G.noSaveMiss)){ST.sessions.push({d:ds,mode:G.mode,n:R.length,kpm:spdVal,effPct,inputSpeed:mainVal,acc:+acc.toFixed(1)});if(ST.sessions.length>200)ST.sessions.shift();save();}
+ $('result').innerHTML=`<div class="hero"><div class="tag">RESULT（入力速度）　 /　${R.length} 文完了　${mainVal>best?'自己ベスト更新！':''}</div>
+ <div class="flex space"><h2>${ranks[i]}</h2><div><strong>${mainVal}</strong> 入力速度</div></div>
  <div class="track"><div style="width:${pct.toFixed(1)}%"></div></div>
- ${i===RANK_TIERS.length-1?'最高ランクに到達しました！':'次の「'+ranks[i+1]+'」まであと '+(nextMin-k)+' 打鍵/分'}</div>
+ ${i===RANK_TIERS.length-1?'最高ランクに到達しました！':'次の「'+ranks[i+1]+'」まであと '+(nextMin-mainVal)}</div>
  <div class="card"><div class="flex space"><div class="stats">
- <small>正確率<b>${acc.toFixed(1)}%</b></small><small>打鍵/秒<b>${(kpm/60).toFixed(2)} 回</b></small><small>ミス<b>${tot.m} 回</b></small><small>計測時間<b>${tot.s.toFixed(1)} 秒</b></small></div>
+ <small>打鍵速度（サブ）<b>${spdVal} <span style="font-size:13px;font-weight:600">${ranks[spdTier].split('（')[0]}</span></b></small>
+ <small>打鍵効率（サブ）<b>${effPct.toFixed(1)}% <span style="font-size:13px;font-weight:600">${EFF_TIERS[eTier].name}</span></b></small>
+ <small>正確率<b>${acc.toFixed(1)}%</b></small><small>ミス<b>${tot.m} 回</b></small><small>計測時間<b>${tot.s.toFixed(1)} 秒</b></small></div>
  <button class="primary" id="bAgain">同じ設定でもう一度</button></div>
  <p>変換・確定ミス ${tot.c} 回　｜　${acc<95?'次は正確率95%を目標に、苦手なキーを丁寧に打ちましょう。':'正確に打てています。次は文節の間の時間を縮めてみましょう。'}</p>
- <details><summary>一文ごとの成績</summary>${tbl(['問題文','打鍵/分','打鍵/秒','正確率','ミス'],R.map(r=>[r.title,Math.floor(r.kpm)+' 打鍵/分',(r.kpm/60).toFixed(2)+' 回/秒',r.acc.toFixed(1)+'%',r.miss]))}</details>${guide(k)}
+ <details><summary>一文ごとの成績</summary>${tbl(['問題文','入力速度','打鍵速度','打鍵効率','正確率','ミス'],R.map(r=>[r.title,Math.floor(r.inputSpeed||0),Math.floor(r.kpm)+' 打鍵/分',(r.effPct||100).toFixed(1)+'%',r.acc.toFixed(1)+'%',r.miss]))}</details>${guide(mainVal)}
  <button id="bBack">ホームへ</button></div>`;
  const mode=G.mode,count=G.count,block=G.block,noSaveMiss=G.noSaveMiss,focusWord=G.focusWord;G=null;S=null;
  $('ana').innerHTML=analysisHTML();bindAna();show('result','ana');
@@ -2159,7 +2313,6 @@ function deleteDictWord(t,isCustom){
  if(isCustom){
   ST.customWords=(ST.customWords||[]).filter(w=>w.t!==t);
  }
- // Also check if t exists in base dictionary; if so, add to disabledWords so it won't appear as base either
  const baseExists=WORDS_P.some(w=>w.t===t)||Object.values(SLOTS_P).flat(2).some(s=>s.t===t)||CORPUS_INDEX.some(x=>x.baseSegs.some(s=>s.t===t));
  if(baseExists){
   if(!Array.isArray(ST.disabledWords))ST.disabledWords=[];
@@ -2315,7 +2468,9 @@ function goHome(){
  G=null;S=null;show('home');
  $('warn').style.display='none';
  const last=ST.sessions.at(-1);
- $('best').innerHTML=last?'前回 <b>'+Math.floor(last.kpm||0)+' 打鍵/分</b>（'+ranks[tier(Math.floor(last.kpm||0))]+'）　 /　 最高 <b>'+Math.max(...ST.sessions.map(s=>Math.floor(s.kpm||0)))+' 打鍵/分</b>':'<small>全 '+CORPUS.length+' 例文　 /　 SSS〜D 全21段階ランク</small>';
+ const lastSpd=last?(typeof last.inputSpeed==='number'?last.inputSpeed:(last.kpm||0)):0;
+ const bestSpd=Math.max(...ST.sessions.map(s=>Math.floor(typeof s.inputSpeed==='number'?s.inputSpeed:(s.kpm||0))));
+ $('best').innerHTML=last?'前回 入力速度 <b>'+Math.floor(lastSpd)+'</b>（'+ranks[tier(Math.floor(lastSpd))]+'）　 /　 最高 <b>'+bestSpd+'</b>':'<small>全 '+CORPUS.length+' 例文　 /　 SSS〜D 全21段階ランク</small>';
  let info='';
  const boostCnt=Object.values(ST.wordBoosts||{}).filter(v=>v>1).length;
  const customCnt=(ST.customWords||[]).length;
