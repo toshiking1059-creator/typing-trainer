@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>看護タイピング｜看護記録・医療用語入力練習</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Yu Gothic UI","Meiryo",sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#1e293b;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0 auto 0 0}
+button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+button.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+main{max-width:1100px;margin:16px auto;padding:0 16px}
+.card{background:#fff;border-radius:8px;padding:12px 18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lbl{font-size:12px;color:#64748b;margin-bottom:6px}
+#q{font-size:26px;line-height:1.8}
+#q .cur{border-bottom:3px solid #2563eb}
+.dim{color:#cbd5e1}
+#rm{display:flex;flex-wrap:wrap;row-gap:12px}
+.col{display:inline-flex;flex-direction:column;margin-right:1.5ch;font-family:Consolas,"Courier New",monospace;font-size:20px}
+.col div{white-space:pre;height:1.5em}
+.col .rec{color:#475569}
+.red,.col .rec .alternate,.col .act .alternate{color:#ff9500!important;font-weight:bold}
+.col .act .bad{color:#dc2626!important;text-decoration:underline wavy}
+.bad{color:#dc2626;text-decoration:underline wavy}
+.pend{color:#94a3b8;text-decoration:underline}
+.legend{font-size:12px;color:#64748b;margin-top:8px}
+#inp:focus{border-color:#2563eb;outline:none}
+#msg{min-height:1.5em;font-size:14px;margin-top:6px}
+#msg.e{color:#dc2626}#msg.ok{color:#15803d;font-weight:bold}
+#warn{display:none;background:#fef3c7;border:1px solid #f59e0b;padding:8px 12px;border-radius:6px;margin-bottom:12px}
+.hidden{display:none}
+.kb .row{display:flex;gap:4px;margin-bottom:4px}
+.kb .k{width:40px;height:40px;border:1px solid #cbd5e1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:Consolas,monospace}
+table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #e2e8f0;padding:4px 8px;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:18px;margin:4px 0 10px}h3{font-size:15px;margin:14px 0 6px}
+:root{--ink:#162f37;--green:#006c60;--line:#d7e1db;--mint:#d4f6df}
+body{color:var(--ink);background:#f4f6f1;font:15px/1.65 "Yu Gothic","Meiryo",sans-serif}
+main,header{max-width:1020px;margin:auto;padding:0 24px}
+header{background:none;color:inherit;height:86px}
+h1{display:flex;align-items:center;gap:10px;letter-spacing:.03em}
+h1 i{background:var(--green);color:white;border-radius:10px;padding:1px 9px 4px;font:bold 24px monospace}
+button,select,summary{cursor:pointer;color:inherit;font:inherit}
+button,select{border:1px solid var(--line);border-radius:10px;background:white;padding:9px 16px;font-weight:600}
+button:hover,select:hover{background:#eef9f2;border-color:#4d988a}
+button.primary{background:var(--green);border:none;padding:13px 25px;color:white}
+button.primary:hover{background:#00564e}
+button.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+button.danger{color:#b91c1c;border-color:#fecaca;background:#fff}
+button.danger:hover{background:#fef2f2;border-color:#f87171}
+.card,.hero{border-radius:20px;border:1px solid var(--line);box-shadow:none;padding:26px 32px;margin-bottom:18px}
+.hero{background:#123b40;color:white;position:relative;overflow:hidden;border:none;padding:34px 38px}
+.hero svg{position:absolute;right:0;top:0;width:46%;height:100%}
+small,.lbl,.legend,#homeInfo{color:#567075;font-size:13px}
+.hero small,.hero .tag{color:#a3e8ce}
+.tag{font:bold 12px monospace;letter-spacing:.14em;color:var(--green)}
+.hero h2{font-size:clamp(26px,3vw,38px);letter-spacing:.035em;margin:8px 0}
+.hero p{margin:0;color:#d2e6df}
+.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.space{justify-content:space-between}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0 24px}
+.modes label{border:1px solid var(--line);padding:17px;border-radius:13px;cursor:pointer}
+.modes label:has(:checked){background:#effbf3;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.modes b{font-size:17px}
+.modes small{display:block;margin-top:6px}
+input[type="radio"],input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;vertical-align:-2px;margin:0 6px 0 0}
+input[type="text"],.txt-inp{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;font:inherit;color:var(--ink);width:100%}
+input[type="text"]:focus,.txt-inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #daf3e8}
+select{margin-left:8px}
+#bStart{min-width:200px;margin-left:auto;font-size:17px}
+#homeInfo{border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
+details{padding:12px 4px;font-size:14px}
+summary{font-weight:bold}
+kbd{font:600 13px monospace;border:1px solid #ccd8d4;background:#fff;border-radius:5px;padding:2px 6px;box-shadow:0 2px #dde5e2}
+.track{background:#dce7e1;border-radius:8px;overflow:hidden;height:7px;margin:12px 0 18px}
+.track div{background:#0a9582;height:100%;transition:width .18s}
+#q{margin:10px 0 20px;font-weight:600;letter-spacing:.04em}
+#q .cur{border-color:#0b8977;color:var(--green);background:#e6f9ec}
+#q .err-char{color:#dc2626;background:#fee2e2;border-radius:3px;text-decoration:underline wavy #dc2626}
+#q .case-warn{color:#b45309;background:#fef3c7;border-radius:3px;border-bottom:2px solid #f59e0b}
+.dim{color:#849b97}
+.inp-row{display:flex;align-items:stretch;gap:10px;margin-top:8px}
+.inp-wrap{flex:1;min-width:0;position:relative;background:#f9fbf9;border:1px solid #afc5be;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.inp-wrap:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #daf3e8}
+#bSend{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:96px;padding:10px 16px;border-radius:10px;border:1px solid #d5e0da;background:#f3f6f4;color:#8fa39d;font-weight:700;font-size:15px;transition:background .15s,color .15s,border-color .15s,transform .1s,box-shadow .15s;flex-shrink:0}
+#bSend small{font-size:11px;font-weight:700;color:#99aca6;letter-spacing:.03em;transition:color .15s}
+#bSend.ready{background:#10b981;color:#fff;border-color:#059669;box-shadow:0 3px 10px rgba(16,185,129,.35)}
+#bSend.ready small{color:#ffffff}
+#bSend.ready:hover{background:#0ea572;border-color:#047857}
+#bSend.ready:active{transform:translateY(1px)}
+body.playing #play .inp-row{margin-top:6px}
+body.playing #play #bSend{min-width:88px;padding:8px 14px;font-size:14px}
+#inpOverlay,#inp{margin:0;width:100%;font:24px/1.8 "Yu Gothic","Meiryo",sans-serif;letter-spacing:normal;padding:12px 16px;border:none;border-radius:10px;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-all}
+#inpOverlay{position:absolute;inset:0;pointer-events:none;color:var(--ink);overflow:hidden;z-index:1}
+#inpOverlay .ime-unconfirmed{border-bottom:2px solid var(--green);background:rgba(0,108,96,0.08);border-radius:2px;padding-bottom:1px}
+#inpOverlay .ime-pending{border-bottom:2px dotted var(--green);color:var(--ink);padding-bottom:1px}
+#inpOverlay .ime-error{color:#dc2626;background:#fee2e2;border-radius:3px;text-decoration:underline wavy #dc2626}
+#inpOverlay .ime-case{color:#b45309;background:#fef3c7;border-radius:3px;border-bottom:2px solid #f59e0b}
+#inpOverlay .virt-caret{display:inline-block;width:2px;height:1.25em;background:#006c60;vertical-align:-0.22em;margin:0 -1px;animation:caretBlink 1s steps(1) infinite}
+#inp:not(:focus) ~ #inpOverlay .virt-caret,.inp-wrap:not(:focus-within) #inpOverlay .virt-caret{opacity:0;animation:none}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+#inp{position:relative;z-index:2;display:block;resize:none;background:transparent;color:transparent;caret-color:#006c60}
+#inp:focus{outline:none}
+#inp::selection{background:rgba(0,108,96,0.22);color:var(--ink)}
+#inp::placeholder{font-size:17px;color:#698781}
+.col{margin-right:1ch;font-size:19px;max-width:100%}
+.col div{height:auto;min-height:1.45em;white-space:pre-wrap;overflow-wrap:anywhere}
+.col .act{color:#00776a;font-weight:bold}
+.col.active{background:#ebfaf1;border-radius:4px}
+#rm{margin-top:16px}
+.kb{overflow:auto}.kb .row{min-width:540px}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stats b{display:block;font-size:24px}
+.hero strong{font:bold 56px monospace;color:#a3f2cb}
+.hero .track{background:#416067}.hero .track div{background:#9bf4cf}
+tr.current{background:#d6f6e4;font-weight:bold}
+.wb-list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.wb-chip{border:1px solid var(--line);background:#f9fbf9;border-radius:10px;padding:7px 12px;display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.wb-chip:hover{background:#effbf3;border-color:var(--green)}
+.wb-chip small{color:#567075;font-size:12px}
+#ana .card{overflow:auto}
+
+/* Dictionary & Custom Word Styles */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;color:var(--ink)}
+.field small{display:block;margin-top:3px;font-size:12px}
+.notice{border-radius:12px;padding:11px 14px;margin-top:12px;font-size:14px;line-height:1.6}
+.notice.ok{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46}
+.notice.info{background:#eff6ff;border:1px solid #93c5fd;color:#1e40af}
+.notice.warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
+.notice.err{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+.idx-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.idx-btn{padding:5px 11px;font-size:13px;border-radius:999px;border:1px solid var(--line);background:#f9fbf9;font-weight:600}
+.idx-btn:hover{background:#eef9f2;border-color:#4d988a}
+.idx-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}
+.dict-table{width:100%;border-collapse:collapse;font-size:14px}
+.dict-table th{background:#f8faf9;color:#475569;font-weight:700;padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.dict-table td{padding:10px 10px;border-bottom:1px solid #e6ece8;vertical-align:middle}
+.dict-table tr:hover{background:#f7fbf8}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.badge-custom{background:#d4f6df;color:#065f46;border:1px solid #86efac}
+.badge-base{background:#eef2f6;color:#475569}
+.badge-boost{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.freq-ctrl{display:inline-flex;align-items:center;gap:4px;background:#f8faf9;border:1px solid var(--line);border-radius:9px;padding:3px 6px}
+.freq-ctrl button{padding:2px 8px;border-radius:6px;font-size:13px;border:1px solid transparent;background:transparent}
+.freq-ctrl button:hover{background:#e2f3ea;border-color:#8ec5b5}
+.freq-val{min-width:66px;text-align:center;font-size:12px;font-weight:700;color:var(--green)}
+.freq-val.boosted{color:#b45309}
+.dict-word{font-size:17px;font-weight:700;color:var(--ink)}
+.dict-read{font-size:13px;color:#4b676d}
+.dict-meta{font-size:12px;color:#64748b;margin-top:2px}
+nav.top-nav{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:720px){
+ .hero svg{display:none}
+ .grid,.form-grid{grid-template-columns:1fr}
+ .modes{grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 16px}
+ .modes label{padding:8px 7px;border-radius:10px}
+ .modes b{font-size:13px}
+ .modes small{font-size:11px;line-height:1.35;margin-top:4px}
+ .modes input[type="radio"]{width:14px;height:14px;margin:0 4px 0 0;vertical-align:-2px}
+ .hero,.card{padding:18px}main,header{padding:0 12px}
+ header{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+ header h1{font-size:16px}
+ header button{padding:6px 10px;font-size:13px}
+ #bStart{width:100%}#q,#inp,#inpOverlay{font-size:20px}.stats{gap:14px}
+ .dict-table th:nth-child(4),.dict-table td:nth-child(4){display:none}
+}
+
+body.playing header{height:54px;padding:0 22px}
+body.playing header h1{font-size:16px}
+body.playing header h1 i{font-size:19px;padding:1px 7px 3px;border-radius:8px}
+body.playing nav.top-nav button{padding:6px 12px;font-size:13px;border-radius:9px}
+body.playing #play{margin-top:4px}
+body.playing #play .track{margin:8px 0 14px;height:6px}
+body.playing #play .card{padding:18px 24px;margin-bottom:14px;border-radius:16px}
+body.playing #play #q{margin:8px 0 14px;font-size:24px;line-height:1.6}
+body.playing #play .inp-wrap{margin-top:6px}
+body.playing #play #inpOverlay,body.playing #play #inp{font-size:22px;line-height:1.65;padding:10px 14px}
+body.playing #play #msg{margin-top:6px;min-height:1.35em;font-size:14px}
+body.playing #play #rm{margin-top:12px;row-gap:9px}
+body.playing #play .col{font-size:18px;margin-right:0.9ch}
+body.playing #play .col div{min-height:1.38em;line-height:1.38}
+body.playing #play .legend{margin-top:6px;font-size:12px}
+
+.play-hints{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#567075;line-height:1.5}
+.play-hints span{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+
+@media (orientation: landscape) and (max-width: 1024px), (orientation: landscape) and (max-height: 560px){
+ .hero{display:none !important}
+}
+@media (orientation: portrait) and (max-width: 720px){
+ .hero{display:block}
+ body.playing{overflow-x:hidden}
+ body.playing header{height:auto;padding:8px 12px;flex-wrap:wrap}
+ body.playing header h1{font-size:15px}
+ body.playing nav.top-nav{gap:6px}
+ body.playing nav.top-nav button{padding:6px 10px;font-size:12px}
+ body.playing main{padding:0 12px}
+ body.playing #play{margin-top:8px}
+ body.playing #play .card{padding:14px 16px;margin-bottom:12px;border-radius:14px}
+ body.playing #play #q{font-size:19px;line-height:1.5;margin:6px 0 12px}
+ body.playing #play #inpOverlay,body.playing #play #inp{font-size:18px;line-height:1.5;padding:9px 12px}
+ body.playing #play #bSend{min-width:74px;padding:8px 10px;font-size:13px}
+ body.playing .play-hints{font-size:12px;gap:6px 10px}
+}
+</style></head>
+<body>
+<header>
+<h1><i>看</i> 看護タイピング</h1>
+<nav class="top-nav">
+<button id="bHome">ホーム</button>
+<button id="bDict">単語辞典・追加</button>
+<button id="bAna">記録・分析</button>
+</nav>
+</header>
+<main>
+<div id="warn">日本語入力がオンです。半角／全角キーで半角英数に切り替えてください。</div>
+
+<section id="home">
+<div class="hero">
+<div class="tag">NURSING  /  MEDICAL</div>
+<h2>看護記録・申し送り文で、腕試し。</h2>
+<p>電子カルテの看護記録や申し送り表現を、変換までスムーズに。</p>
+<div id="best" style="margin-top:22px"></div>
+<svg viewBox="0 0 420 230" aria-hidden="true">
+<defs><pattern id="dot" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#53817a"/></pattern>
+<g id="key"><rect y="5" width="32" height="29" rx="6" fill="#709894"/><rect width="32" height="28" rx="6" fill="currentColor"/></g></defs>
+<rect width="420" height="230" fill="url(#dot)"/>
+<g transform="translate(40 75) rotate(-11) skewX(7)">
+<path d="M160 0V-15Q160 -34 188 -34H280Q310 -34 310 -70" fill="none" stroke="#84cdb8" stroke-width="6"/>
+<rect y="12" width="319" height="160" rx="17" fill="#08292d"/><rect width="319" height="160" rx="16" fill="#477572" stroke="#83a89d" stroke-width="2"/>
+<g transform="translate(13 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">Q</text></g><g transform="translate(50 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">W</text></g><g transform="translate(87 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">E</text></g><g transform="translate(124 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">R</text></g><g transform="translate(161 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">T</text></g><g transform="translate(198 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">Y</text></g><g transform="translate(235 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">U</text></g><g transform="translate(272 9)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">I</text></g><g transform="translate(13 45)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">A</text></g><g transform="translate(50 45)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">S</text></g><g transform="translate(87 45)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">D</text></g><g transform="translate(124 45)" color="#9af3c5"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">F</text></g><g transform="translate(161 45)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">G</text></g><g transform="translate(198 45)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">H</text></g><g transform="translate(235 45)" color="#9af3c5"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">J</text></g><g transform="translate(272 45)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">K</text></g><g transform="translate(13 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">Z</text></g><g transform="translate(50 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">X</text></g><g transform="translate(87 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">C</text></g><g transform="translate(124 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">V</text></g><g transform="translate(161 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">B</text></g><g transform="translate(198 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">N</text></g><g transform="translate(235 81)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">M</text></g><g transform="translate(272 81)" color="#ffad70"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">↵</text></g><g transform="translate(13 117)" color="#f3f6df"><use href="#key"/><text x="16" y="19" fill="#18464a" text-anchor="middle" font-family="monospace" font-size="13">⌘</text></g><use href="#key" x="50" y="117" color="#e8f3da"/><use href="#key" x="235" y="117" color="#e8f3da"/><use href="#key" x="272" y="117" color="#9af3c5"/><rect x="87" y="122" width="143" height="29" rx="6" fill="#659c86"/><rect x="87" y="117" width="143" height="28" rx="6" fill="#a5f7cc"/>
+</g></svg></div>
+<div class="card">
+<h2>練習モード</h2>
+<div class="modes">
+<label><input type="radio" name="mode" value="weak" checked><b>弱点優先</b><small>苦手なキーや頻度アップ中の単語を含む文を出題</small></label>
+<label><input type="radio" name="mode" value="random"><b>ランダム</b><small>さまざまな例文をまんべんなく練習</small></label>
+<label><input type="radio" name="mode" value="drill"><b>弱点ドリル</b><small>苦手な単語・頻度アップ単語をまとめて反復練習</small></label>
+</div>
+<div class="flex"><label><b>文数</b><select id="cnt"><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option></select></label>
+<label><input type="checkbox" id="block">ミスしたキーを無視する</label>
+<label><input type="checkbox" id="noSaveMiss">誤タイプの履歴を保存しない</label>
+<button class="primary" id="bStart">練習を始める　→</button></div>
+<div id="homeInfo"></div></div>
+<div class="card"><div class="flex space"><b>基本操作</b><span><kbd>半角英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定 → 送信</span></div>
+<details><summary>入力と修正のコツ</summary>最初の打鍵で計測開始。漢字を含む文は Space で変換し、Enter で確定します。全文を入力して確定した状態で、もう一度 Enter（または右側の「送信」ボタン）を押すと送信・完了になります。英略語（PDF・URL・FAQなど）は大文字・小文字どちらの直接入力でも変換でも入力でき、大小が異なると送信可能ですがミスタイプとして処理されます。数字は数字キー（「3」など）でも日本語の読み（「さん」＋Space）でも入力・変換できます。句点「。」はピリオドで入力してください。読点「、」の省略はミスに含まれます。<br>入力欄でクリック・ドラッグして修正できます。Backspace は左、Delete は右の文字を長押しで連続削除。Esc で未確定入力を取り消し、Ctrl＋Z で元に戻せます。</details>
+<div id="guide"></div></div>
+<div class="card" id="wordbookCard">
+<div class="flex space"><h2>苦手単語帳・ピックアップ</h2><div class="flex"><button class="sm" id="bGoDictFromHome">＋ 単語の追加・辞典を開く</button></div></div>
+<div class="lbl">単語を選ぶと、その単語だけを連続で練習します（★は辞典で出題頻度を上げた単語）</div>
+<div id="wordbookList" class="wb-list"></div>
+</div></section>
+
+<section id="dict" class="hidden">
+<div class="card">
+<div class="flex space">
+<div><div class="tag">WORD DICTIONARY & CUSTOM WORDS</div><h2>出題される単語辞典・単語の追加</h2></div>
+<span class="lbl" id="dictSummary"></span>
+</div>
+<p class="lbl">出題される単語の検索・索引閲覧、出題頻度の調整、および新しい単語や補足情報の登録ができます。</p>
+
+<details id="addWordPanel" open style="background:#f8fbf9;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:10px">
+<summary style="font-size:16px;color:var(--green)">＋ 新しい単語を追加／既存単語に情報を追記する</summary>
+<div class="form-grid">
+<div class="field">
+<label for="cwText">単語の表記（必須）</label>
+<input type="text" id="cwText" placeholder="例：バイタルサイン、褥瘡、ＳｐＯ２、インシデント">
+<small>問題文に表示される表記を入力してください。</small>
+</div>
+<div class="field">
+<label for="cwRead">読み（ひらがな・必須）</label>
+<input type="text" id="cwRead" placeholder="例：ばいたるさいん、じょくそう、えすぴーおーつー、いんしでんと">
+<small>カタカナで入力しても自動でひらがなに揃えます。数字は半角・全角どちらでも可。</small>
+</div>
+<div class="field">
+<label for="cwSplit">1文字ごとの読み区切り・別読み（任意）</label>
+<input type="text" id="cwSplit" placeholder="例：じょく/そう　または別読み（例：とこずれ）">
+<small>「/」で文字数と同じ数に区切ると漢字1文字ずつの対応も登録されます。別読みの追加にも使えます。</small>
+</div>
+<div class="field">
+<label for="cwNote">カテゴリ・メモ（任意）</label>
+<input type="text" id="cwNote" placeholder="例：病棟業務、循環器、電子カルテ、薬剤">
+<small>辞典での検索や整理に使える補足情報です。</small>
+</div>
+</div>
+<div class="flex space">
+<div class="flex">
+<label><b>初期の出題頻度</b>
+<select id="cwBoost">
+<option value="1">標準 (1x)</option>
+<option value="2" selected>少し多め (2x)</option>
+<option value="3">多め (3x)</option>
+<option value="5">最優先 (5x)</option>
+</select>
+</label>
+</div>
+<div class="flex">
+<button type="button" id="bClearAddForm">入力クリア</button>
+<button type="button" class="primary" id="bAddWord">単語を登録・更新する</button>
+</div>
+</div>
+<div id="addWordMsg"></div>
+</details>
+</div>
+
+<div class="card">
+<div class="flex space">
+<h3>単語索引・一覧</h3>
+<div class="flex">
+<button class="sm" id="bRestoreAllDeleted">削除済み単語をすべて復元</button>
+<button class="sm" id="bResetBoosts">出題頻度をすべて標準に戻す</button>
+</div>
+</div>
+<div class="idx-bar" id="dictIndexBar"></div>
+<div class="filter-bar">
+<input type="text" id="dictSearch" placeholder="表記・読み・メモで検索..." style="max-width:280px">
+<select id="dictFilter">
+<option value="all">すべて表示（有効な単語）</option>
+<option value="boosted">頻度アップ中のみ</option>
+<option value="custom">追加した単語のみ</option>
+<option value="weak">苦手な単語順（上位）</option>
+<option value="disabled">削除済みの単語（復元）</option>
+</select>
+<select id="dictSort">
+<option value="kana">五十音順（読み）</option>
+<option value="freq">出題頻度が高い順</option>
+<option value="weak">苦手度が高い順</option>
+<option value="len">文字数が長い順</option>
+</select>
+<span class="lbl" id="dictCount"></span>
+</div>
+<div style="overflow:auto">
+<table class="dict-table">
+<thead>
+<tr>
+<th>表記</th>
+<th>読み・情報</th>
+<th>種別</th>
+<th>関連例文</th>
+<th>出題頻度</th>
+<th>練習</th>
+</tr>
+</thead>
+<tbody id="dictBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="play" class="hidden">
+<div class="flex space"><b id="prog"></b><div id="live"></div></div><div class="track"><div id="bar"></div></div>
+<div class="card"><div class="tag">問題文</div><div id="q"></div>
+<label class="tag" for="inp">入力欄</label>
+<div class="inp-row"><div class="inp-wrap"><div id="inpOverlay" aria-hidden="true"></div><textarea id="inp" rows="2" inputmode="none" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="物理キーボード（半角英数）で入力すると計測スタート"></textarea></div><button type="button" id="bSend" title="すべて確定した状態で Enter またはクリックして送信"><span>送信 ↵</span><small>Enter</small></button></div>
+<div id="msg" role="status"></div>
+<div class="play-hints"><span><kbd>物理キーボード</kbd> 専用（ソフトキーボード無効）</span><span><kbd>Space</kbd> 変換</span><span><kbd>Enter</kbd> 確定／すべて確定後に送信</span><span><kbd>Esc</kbd> 取消</span></div></div>
+<div class="card"><div class="flex space"><b>ローマ字ガイド</b><button id="toggle">ガイドを隠す</button></div>
+<div id="rm"></div><div class="legend">上段は推奨入力、下段はあなたの入力。黄色の大小違いは送信可能（ミス扱い）、オレンジは別の打ち方、赤は読みのずれを示します。</div></div>
+</section>
+<section id="result" class="hidden"></section><section id="ana" class="hidden"></section></main>
+<script>
+'use strict';
+const T={};
+(()=>{
+ Object.assign(T,{a:'あ',i:'い',u:'う',e:'え',o:'お',
+ ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',sa:'さ',si:'し',shi:'し',su:'す',se:'せ',so:'そ',
+ ta:'た',ti:'ち',chi:'ち',tu:'つ',tsu:'つ',te:'て',to:'と',na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',
+ ha:'は',hi:'ひ',hu:'ふ',fu:'ふ',he:'へ',ho:'ほ',ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',
+ ya:'や',yu:'ゆ',yo:'よ',ye:'いぇ',ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',
+ wa:'わ',wi:'うぃ',we:'うぇ',wo:'を',ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',
+ za:'ざ',zi:'じ',ji:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',da:'だ',di:'ぢ',du:'づ',de:'で',do:'ど',
+ ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',
+ ca:'か',ci:'し',cu:'く',ce:'せ',co:'こ',qa:'くぁ',qi:'くぃ',qu:'く',qe:'くぇ',qo:'くぉ',
+ fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ',va:'ゔぁ',vi:'ゔぃ',vu:'ゔ',ve:'ゔぇ',vo:'ゔぉ',
+ ja:'じゃ',ju:'じゅ',je:'じぇ',jo:'じょ',sha:'しゃ',shu:'しゅ',she:'しぇ',sho:'しょ',
+ cha:'ちゃ',chu:'ちゅ',che:'ちぇ',cho:'ちょ',tsa:'つぁ',tsi:'つぃ',tse:'つぇ',tso:'つぉ',
+ tha:'てゃ',thi:'てぃ',thu:'てゅ',the:'てぇ',tho:'てょ',dha:'でゃ',dhi:'でぃ',dhu:'でゅ',dhe:'でぇ',dho:'でょ',
+ twu:'とぅ',dwu:'どぅ',wha:'うぁ',whi:'うぃ',whe:'うぇ',who:'うぉ',kwa:'くぁ',gwa:'ぐぁ',
+ nn:'ん',"n'":'ん',xn:'ん',
+ xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',la:'ぁ',li:'ぃ',lu:'ぅ',le:'ぇ',lo:'ぉ',
+ xya:'ゃ',xyu:'ゅ',xyo:'ょ',lya:'ゃ',lyu:'ゅ',lyo:'ょ',xtu:'っ',xtsu:'っ',ltu:'っ',ltsu:'っ',xwa:'ゎ',lwa:'ゎ',
+ '-':'ー',',':'、','.':'。','[':'「',']':'」','/':'・','?':'？','!':'！','~':'～','%':'％','％':'％','・':'・'});
+ const Y={k:'き',s:'し',t:'ち',c:'ち',n:'に',h:'ひ',m:'み',r:'り',g:'ぎ',z:'じ',j:'じ',d:'ぢ',b:'び',p:'ぴ',f:'ふ',v:'ゔ'};
+ const SM={a:'ゃ',i:'ぃ',u:'ゅ',e:'ぇ',o:'ょ'};
+ for(const c in Y)for(const v in SM)T[c+'y'+v]=Y[c]+SM[v];
+ for(let d=0;d<10;d++)T[String(d)]=String.fromCharCode(0xFF10+d);
+ for(let c=0;c<26;c++){
+  const upper=String.fromCharCode(65+c);
+  const lower=String.fromCharCode(97+c);
+  T[upper]=String.fromCharCode(0xFF21+c);
+  // Lowercase vowels are already defined above as romaji (a/i/u/e/o).
+  // Do not overwrite those kana-conversion entries with full-width Latin letters.
+  if(!'aiueo'.includes(lower)) T[lower]=String.fromCharCode(0xFF41+c);
+ }
+})();
+const KEYS=Object.keys(T);
+const PREF=new Set();for(const k of KEYS)for(let i=1;i<k.length;i++)PREF.add(k.slice(0,i));
+const INV={};for(const k of KEYS)(INV[T[k]]=INV[T[k]]||[]).push(k);
+const CONS='bcdfghjkmpqrstvwyz';
+const NEEDNN='あいうえおやゆよなにぬねのんぁぃぅぇぉゃゅょ';
+
+const isFullAlpha=c=>/^[Ａ-Ｚａ-ｚ]$/.test(c);
+const isFullUpper=c=>/^[Ａ-Ｚ]$/.test(c);
+const isAsciiAlpha=c=>/^[A-Za-z]$/.test(c);
+const isTargetAlpha=c=>/^[A-Za-zＡ-Ｚａ-ｚ]$/.test(c);
+const isVowelAlpha=c=>/^[aiueoＡＩＵＥＯａｉｕｅｏ]$/.test(c);
+function targetAlphaAt(pos,ch){
+ if(!S||!isAsciiAlpha(ch))return false;
+ const u=S.target.find(x=>x.a===pos&&isTargetAlpha(x.t));
+ if(!u)return false;
+ if(isVowelAlpha(ch)||isVowelAlpha(u.t)){
+  return u.t.toLowerCase()===ch.toLowerCase()||toFullAlpha(ch).toLowerCase()===u.t.toLowerCase();
+ }
+ return isFullAlpha(u.t)&&u.t.toLowerCase()===toFullAlpha(ch).toLowerCase();
+}
+function toFullAlpha(ch){
+ if(/^[A-Z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-65+0xFF21);
+ if(/^[a-z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-97+0xFF41);
+ return ch;
+}
+function fullAlphaSameCase(targetFull,typedAscii){
+ if(!isTargetAlpha(targetFull)||!isAsciiAlpha(typedAscii))return false;
+ const tIsUpper=/^[A-ZＡ-Ｚ]$/.test(targetFull);
+ const aIsUpper=/^[A-Z]$/.test(typedAscii);
+ return tIsUpper===aIsUpper;
+}
+
+function conv(str,flush){
+ const out=[];let p='';
+ const step=()=>{while(p){
+  if(T[p]!==undefined&&!PREF.has(p)){out.push({r:p,k:T[p]});p='';return;}
+  if(PREF.has(p))return;
+  if(p[0]==='n'&&p.length>=2){out.push({r:'n',k:'ん'});p=p.slice(1);continue;}
+  if(p.length>=2&&((p[0]===p[1]&&CONS.includes(p[0]))||(p[0]==='t'&&p[1]==='c'))){out.push({r:p[0],k:'っ'});p=p.slice(1);continue;}
+  out.push({r:p[0],k:p[0]});p=p.slice(1);
+ }};
+ for(const ch of str){p+=ch;step();}
+ if(flush&&p){
+  if(T[p]!==undefined)out.push({r:p,k:T[p]});
+  else if(p==='n')out.push({r:'n',k:'ん'});
+  else for(const ch of p)out.push({r:ch,k:ch});
+  p='';
+ }
+ return {chunks:out,pending:p};
+}
+function matchKanaChar(actual,expected){
+ if(actual===expected)return true;
+ if(isTargetAlpha(actual)&&isTargetAlpha(expected))return toFullAlpha(actual).toLowerCase()===toFullAlpha(expected).toLowerCase();
+ return false;
+}
+function feasible(P,R){
+ if(!P)return true;if(!R)return false;
+ for(const k of KEYS)if(k.startsWith(P)&&R.startsWith(T[k]))return true;
+ if(isAsciiAlpha(P)&&isFullAlpha(R[0])&&toFullAlpha(P).toLowerCase()===R[0].toLowerCase())return true;
+ if(P==='n'&&R[0]==='ん')return true;
+ if(R[0]==='っ'&&P.length===1&&CONS.includes(P)){const R2=R.slice(1);for(const k of KEYS)if(k[0]===P&&R2.startsWith(T[k]))return true;}
+ return false;
+}
+const isPunct=c=>c==='、';
+function skipPunctAt(s,i){while(i<s.length&&isPunct(s[i]))i++;return i;}
+function matchExp(K,exp){
+ let ki=0,ei=0;
+ while(ki<K.length&&ei<exp.length){
+  if(matchKanaChar(K[ki],exp[ei])){ki++;ei++;}
+  else if(isPunct(exp[ei])){ei++;}
+  else break;
+ }
+ return {validLen:ki,expPos:ei};
+}
+function evalComp(comp,exp){
+ const {chunks,pending}=conv(comp,false);const K=chunks.map(c=>c.k).join('');
+ const {validLen:v,expPos}=matchExp(K,exp);
+ const ok=v===K.length&&(feasible(pending,exp.slice(expPos))||(pending&&feasible(pending,exp.slice(skipPunctAt(exp,expPos)))));
+ return {chunks,pending,K,validLen:v,ok};
+}
+
+/* ====== Japanese Number Reading Engine ====== */
+const toHalfDigit=s=>String(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFF10+0x30));
+const toFullDigit=s=>String(s).replace(/[0-9]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x30+0xFF10));
+const isDigitChar=c=>/^[0-9０-９]$/.test(c);
+
+const SINGLE_DIGIT_READINGS={
+ '0':['ぜろ','れい','まる','おー'],
+ '1':['いち','いっ','ひと','ひ','わん'],
+ '2':['に','ふた','ふ','つー'],
+ '3':['さん','み','みっ','すりー'],
+ '4':['よん','し','よ','よっ','ふぉー'],
+ '5':['ご','いつ','ふぁいぶ'],
+ '6':['ろく','ろっ','む','むっ','しっくす'],
+ '7':['なな','しち','なの','せぶん'],
+ '8':['はち','はっ','や','やっ','えいと'],
+ '9':['きゅう','く','ここの','ないん']
+};
+
+function intToJpReadings(rawNumStr){
+ const half=toHalfDigit(rawNumStr);
+ if(!/^\d+$/.test(half))return [];
+ const out=new Set();
+ if(half.length===1){
+  for(const r of (SINGLE_DIGIT_READINGS[half]||[]))out.add(r);
+  return [...out];
+ }
+ const dMap={'0':['ぜろ','れい','まる'],'1':['いち'],'2':['に'],'3':['さん'],'4':['よん','し'],'5':['ご'],'6':['ろく'],'7':['なな','しち'],'8':['はち'],'9':['きゅう','く']};
+ if(half.length<=4){
+  let combos=[''];
+  for(const ch of half){
+   const next=[];
+   for(const pref of combos)for(const r of dMap[ch])if(next.length<16)next.push(pref+r);
+   combos=next;
+  }
+  for(const c of combos)out.add(c);
+ }
+ const n=parseInt(half,10);
+ if(Number.isSafeInteger(n)&&n>=0&&n<=99999999){
+  if(n===0){out.add('ぜろ');out.add('れい');}
+  else{
+   const buildUnder10000=(val,allowJu)=>{
+    if(val===0)return [''];
+    let res=[''];
+    const th=Math.floor(val/1000),hu=Math.floor((val%1000)/100),te=Math.floor((val%100)/10),on=val%10;
+    const appendOpts=opts=>{const nx=[];for(const a of res)for(const b of opts)nx.push(a+b);res=nx;};
+    if(th>0){
+     if(th===1)appendOpts(['せん','いっせん']);
+     else if(th===3)appendOpts(['さんぜん']);
+     else if(th===8)appendOpts(['はっせん']);
+     else appendOpts([['','','に','','よん','ご','ろく','なな','','きゅう'][th]+'せん']);
+    }
+    if(hu>0){
+     if(hu===1)appendOpts(['ひゃく','いっぴゃく']);
+     else if(hu===3)appendOpts(['さんびゃく']);
+     else if(hu===6)appendOpts(['ろっぴゃく']);
+     else if(hu===8)appendOpts(['はっぴゃく']);
+     else appendOpts([['','','に','','よん','ご','','なな','','きゅう'][hu]+'ひゃく']);
+    }
+    if(te>0){
+     const jOpts=(on===0&&allowJu)?['じゅう','じゅっ']:['じゅう'];
+     if(te===1)appendOpts(jOpts);
+     else appendOpts([['','','に','さん','よん','ご','ろく','なな','はち','きゅう'][te]].flatMap(p=>jOpts.map(j=>p+j)));
+    }
+    if(on>0){
+     const oOpts={1:['いち','いっ'],2:['に'],3:['さん'],4:['よん','し'],5:['ご'],6:['ろく','ろっ'],7:['なな','しち'],8:['はち','はっ'],9:['きゅう','く']}[on];
+     appendOpts(oOpts);
+    }
+    return res;
+   };
+   const man=Math.floor(n/10000),rem=n%10000;
+   const manParts=man>0?buildUnder10000(man,false).map(p=>p+'まん'):[''];
+   const remParts=buildUnder10000(rem,true);
+   for(const mp of manParts)for(const rp of remParts)out.add(mp+rp);
+   if(n===10)out.add('とお');
+   if(n===20)out.add('はたち');
+  }
+ }
+ return [...out];
+}
+
+const FINGER={};
+[['1qaz',0],['2wsx',1],['3edc',2],['45rtfgvb',3],['67yuhjnm',4],['8ik,',5],['9ol.',6],['0p;:-@[]/^',7]].forEach(([s,f])=>{for(const c of s)FINGER[c]=f;});
+const hand=f=>f<4?0:1;
+
+const SKEY='nurse_typing_stats_v1';
+function newStats(){
+ return {
+  keys:{},bigrams:{},pauses:{},kanaSeen:{},improve:{},mistype:{},
+  recent:[],sessions:[],totKeys:0,totMiss:0,overDelete:0,biSum:0,biN:0,convMiss:0,segPause:0,
+  customWords:[],
+  disabledWords:[],
+  wordBoosts:{},
+  extraAltReadings:{},
+  extraBoundaries:{}
+ };
+}
+let ST;
+try{
+ ST=Object.assign(newStats(),JSON.parse(localStorage.getItem(SKEY)||'{}'));
+ if(!Array.isArray(ST.customWords))ST.customWords=[];
+ if(!Array.isArray(ST.disabledWords))ST.disabledWords=[];
+ if(!ST.wordBoosts||typeof ST.wordBoosts!=='object')ST.wordBoosts={};
+ if(!ST.extraAltReadings||typeof ST.extraAltReadings!=='object')ST.extraAltReadings={};
+ if(!ST.extraBoundaries||typeof ST.extraBoundaries!=='object')ST.extraBoundaries={};
+}catch(e){ST=newStats();}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(ST));}catch(e){}}
+const meanInt=()=>ST.biN?ST.biSum/ST.biN:0;
+function median(){const a=ST.recent;if(a.length<20)return 0;const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1];}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function personalPen(pair){const b=ST.bigrams[pair],m=meanInt();if(!b||b.n<8||!m)return 0;return clamp((b.sum/b.n-m)/m*20,-8,15);}
+function keyWeak(k){const g=ST.totKeys?ST.totMiss/ST.totKeys:0;const s=ST.keys[k];if(!s)return 0;return Math.max(0,(s.miss+g*10)/(s.n+10)-g);}
+function biWeak(b){const m=meanInt(),s=ST.bigrams[b];if(!m||!s)return 0;return Math.max(0,((s.sum+m*5)/(s.n+5)-m)/m);}
+function pauseWeak(k){const seen=ST.kanaSeen[k]||0;if(seen<3)return 0;return (ST.pauses[k]||0)/(seen+3);}
+
+function unusualPen(r){let p=0;if(/^(c[aiueo]|cy|q|x|l|wh|kw|gw|xn|n')/.test(r))p+=40;if(/^sh[auo]$/.test(r))p+=30;return p;}
+function transCost(prev,ch){let c=100;if(prev&&FINGER[prev]!==undefined&&FINGER[ch]!==undefined){const a=FINGER[prev],b=FINGER[ch];if(a===b)c+=prev===ch?6:20;if(hand(a)===hand(b))c+=5;}if(prev)c+=personalPen(prev+ch);return c;}
+function strCost(prev,r){let c=0,p=prev;for(const ch of r){c+=transCost(p,ch);p=ch;}return c;}
+function parseUnits(s){const u=[];for(let i=0;i<s.length;){const two=s.substr(i,2);if(two.length===2&&s[i]!=='っ'&&INV[two]){u.push(two);i+=2;}else{u.push(s[i]);i++;}}return u;}
+function recommendSeg(reading,nextKana,prevKey){
+ const units=parseUnits(reading),n=units.length;
+ const dp=Array.from({length:n+1},()=>new Map());dp[0].set(prevKey||'',{cost:0,path:[]});
+ for(let i=0;i<n;i++)for(const [last,st] of dp[i]){
+  const u=units[i];const opts=[];
+  if(u==='ん'){const nk=i+1<n?units[i+1][0]:nextKana;opts.push({r:(!nk||NEEDNN.includes(nk))?'nn':'n',k:'ん',adv:1,pen:0});}
+  else if(u==='っ'){
+   if(i+1<n){const nx=units[i+1];for(const r2 of (INV[nx]||[]))if(CONS.includes(r2[0]))opts.push({r:r2[0]+r2,k:'っ'+nx,adv:2,pen:unusualPen(r2)});}
+   for(const r of ['ltu','xtu'])opts.push({r,k:'っ',adv:1,pen:40});
+  }else for(const r of (INV[u]||[u]))opts.push({r,k:u,adv:1,pen:unusualPen(r)});
+  for(const o of opts){const c=st.cost+strCost(last,o.r)+o.pen;const nl=o.r[o.r.length-1];const tg=dp[i+o.adv];const ex=tg.get(nl);if(!ex||c<ex.cost)tg.set(nl,{cost:c,path:st.path.concat([{r:o.r,k:o.k}])});}
+ }
+ let best=null;for(const v of dp[n].values())if(!best||v.cost<best.cost)best=v;
+ return best?best.path:[];
+}
+function computeRec(segs){
+ const units=[],per=[];let prev='',off=0;
+ segs.forEach((s,i)=>{const next=i+1<segs.length?segs[i+1].r[0]:'';const path=recommendSeg(s.r,next,prev);per.push(path);let o=0;for(const p of path){units.push({r:p.r,k:p.k,off:off+o,seg:i});o+=p.k.length;}off+=s.r.length;const str=path.map(p=>p.r).join('');if(str)prev=str[str.length-1];});
+ return {per,units};
+}
+
+const SLOTS={
+ '{DEPT}':['内科病棟|ないかびょうとう','外科病棟|げかびょうとう','循環器内科|じゅんかんきないか','消化器外科|しょうかきげか','整形外科|せいけいげか','脳神経外科|のうしんけいげか','呼吸器内科|こきゅうきないか','小児科病棟|しょうにかびょうとう','産婦人科|さんふじんか','集中治療室|しゅうちゅうちりょうしつ','救急外来|きゅうきゅうがいらい','手術室|しゅじゅつしつ','リハビリテーション科|りはびりてーしょんか','地域連携室|ちいきれんけいしつ'],
+ '{NAME}':['佐藤|さとう','鈴木|すずき','高橋|たかはし','田中|たなか','伊藤|いとう','渡辺|わたなべ','山本|やまもと','中村|なかむら','小林|こばやし','加藤|かとう','吉田|よしだ','佐々木|ささき'],
+ '{DAY}':['本日|ほんじつ の 夕方|ゆうがた','明日|あす の 午前|ごぜん','明日|あす の 午後|ごご','今週|こんしゅう の 金曜日|きんようび','来週|らいしゅう の 月曜日|げつようび','術後|じゅつご １日目|いちにちめ','術後|じゅつご ３日目|みっかめ','退院|たいいん 前日|ぜんじつ','次回|じかい 外来|がいらい 予約日|よやくび','夜間|やかん 帯|たい'],
+ '{TIME}':['午前|ごぜん ６時|ろくじ','午前|ごぜん ８時半|はちじはん','午前|ごぜん １０時|じゅうじ','正午|しょうご １２時|じゅうにじ','午後|ごご ２時|にじ','午後|ごご ４時半|よじはん','夕方|ゆうがた ６時|ろくじ','午後|ごご ９時|くじ','深夜|しんや ０時|れいじ','午前|ごぜん ３時|さんじ'],
+ '{DOC}':['看護記録|かんごきろく','経過表|けいかひょう','退院サマリー|たいいんさまりー','看護計画|かんごけいかく','インシデント報告書|いんしでんとおうこくしょ','検査同意書|けんさどういしょ','問診票|もんしんひょう','看護添書|かんごてんしょ','申し送りメモ|もうしおくりめも','チェックリスト|ちぇっくりすと'],
+ '{PROD}':['末梢|まっしょう 点滴|てんてき ルート|るーと','膀胱|ぼうこう 留置|りゅうち カテーテル|かてーてる','経鼻|けいび 胃管|いかん チューブ|ちゅーぶ','酸素|さんそ マスク|ますく 流量|りゅうりょう','心電図|しんでんず モニター|もにたー','パルスオキシメーター|ぱるすおきしめーたー','輸液|ゆえき ポンプ|ぽんぷ 速度|そくど','ドレーン|どれーん 排液|はいえき バック|ばっく','弾性|だんせい ストッキング|すとっきんぐ','離床|りしょう センサー|せんさー']
+};
+
+const CORPUS=[
+ '本日|ほんじつ の 日勤|にっきん 帯|たい は バイタルサイン|ばいたるさいん に 著変|ちょへん ありません でした 。',
+ '体温|たいおん ３７・５度|さんじゅうななてんごど 、 脈拍|みゃくはく ８４回|はちじゅうよんかい 、 血圧|けつあつ １２８の７６|ひゃくにじゅうはちのななじゅうろく です 。',
+ 'ＳｐＯ２|えすぴーおーつー が ９４％|きゅうじゅうよんぱーせんと に 低下|ていか した ため 、 酸素|さんそ ２リットル|にりっとる を 開始|かいし しました 。',
+ '発熱|はつねつ と 悪寒|おかん の 訴え|うったえ が あり 、 氷枕|こおりまくら で クーリング|くーりんぐ を 実施|じっし しました 。',
+ '疼痛|とうつう スケール|すけーる は ＮＲＳ|えぬあーるえす ６点|ろくてん で 、 鎮痛薬|ちんつうやく の 内服|ないふく 後|ご に 軽減|けいげん しました 。',
+ '夜勤|やきん 帯|たい は 入眠|にゅうみん 良好|りょうこう で 、 中途|ちゅうと 覚醒|かくせい なく 朝|あさ まで 休まれて|やすまれて い ます 。',
+ '朝食|ちょうしょく は 主食|しゅしょく ８割|はちわり 、 副食|ふくしょく ７割|ななわり を 摂取|せっしゅ し 、 嚥下|えんげ 状態|じょうたい も 良好|りょうこう です 。',
+ '水分|すいぶん 摂取量|せっしゅりょう が 少ない|すくない ため 、 脱水|だっすい 予防|よぼう で 飲水|いんすい を 促し|うながし ました 。',
+ '排便|はいべん が ３日間|みっかかん ない ため 、 医師|いし の 指示|しじ に 従い|したがい 下剤|げざい を 与薬|よやく しました 。',
+ '尿量|にょうりょう が 減少|げんしょう 傾向|けいこう に ある ため 、 時間|じかん 尿|にょう の 測定|そくてい を 継続|けいぞく します 。',
+ '点滴|てんてき 刺入部|しにゅうぶ に 発赤|ほっせき や 腫脹|しゅちょう 、 疼痛|とうつう が ない か 観察|かんさつ しました 。',
+ '輸液|ゆえき ポンプ|ぽんぷ の 滴下|てきか 速度|そくど と 残量|ざんりょう を ダブルチェック|だぶるちぇっく で 確認|かくにん しました 。',
+ '抗生剤|こうせいざい の 点滴|てんてき 開始|かいし 後|ご １５分|じゅうごふん 間|かん は 副反応|ふくはんのう の 有無|うむ を 注意深く|ちゅういぶかく 観察|かんさつ します 。',
+ '自己|じこ 抜去|ばっきょ の リスク|りすく が 高い|たかい ため 、 {PROD} の 固定|こてい 状態|じょうたい を 確認|かくにん しました 。',
+ '採血|さいけつ と 血液|けつえき 培養|ばいよう 検査|けんさ の 検体|けんたい を 検査室|けんさしつ へ 提出|ていしゅつ しました 。',
+ 'レントゲン|れんとげん 撮影|さつえい の ため 、 {TIME} に 車椅子|くるまいす で 放射線科|ほうしゃせんか へ 移送|いそう します 。',
+ '造影|ぞうえい ＣＴ|しーてぃー 検査|けんさ の ため 、 食事|しょくじ 制限|せいげん と 同意書|どういしょ の 確認|かくにん を 行い|おこない ました 。',
+ '心電図|しんでんず モニター|もにたー 上|じょう で 一過性|いっかせい の 不整脈|ふせいみゃく が 出現|しゅつげん した ため 担当医|たんとうい に 報告|ほうこく しました 。',
+ '血糖|けっとう 測定|そくてい の 結果|けっか に 応じ|おうじ 、 スライディングスケール|すらいでぃんぐすけーる で インスリン|いんすりん を 皮下注|ひかちゅう しました 。',
+ '内服薬|ないふくやく の 飲み忘れ|のみわすれ を 防ぐ|ふせぐ ため 、 配薬|はいやく 時|じ に 確実|かくじつ な 嚥下|えんげ を 見届け|みとどけ ました 。',
+ '薬剤師|やくざいし と 連携|れんけい し 、 持参薬|じさんやく の 鑑別|かんべつ と 中止薬|ちゅうしやく の 説明|せつめい を 行い|おこない ました 。',
+ '転倒|てんとう ・ 転落|てんらく アセスメント|あせすめんと スコア|すこあ に 基づき|もとづき 、 離床|りしょう センサー|せんさー を 設置|せっち しました 。',
+ 'ふらつき が みられる ため 、 トイレ|といれ 移動|いどう 時|じ は ナースコール|なーすこーる を 押す|おす よう 説明|せつめい しました 。',
+ '体位|たいい 変換|へんかん を ２時間|にじかん おき に 実施|じっし し 、 仙骨部|せんこつぶ の 発赤|ほっせき を 観察|かんさつ しました 。',
+ '褥瘡|じょくそう 予防|よぼう の ため 、 体圧|たいあつ 分散|ぶんさん マットレス|まっとれす の 設定|せってい を 調整|ちょうせい しました 。',
+ '創部|そうぶ の ガーゼ|がーぜ 交換|こうかん を 清潔|せいけつ 操作|そうさ で 行い|おこない 、 浸出液|しんしゅつえき の 量|りょう と 性状|せいじょう を 記録|きろく しました 。',
+ 'ドレーン|どれーん の 排液|はいえき が 血性|けっせい から 淡血性|たんけっせい へ 変化|へんか し 、 排液量|はいえきりょう も 減少|げんしょう して い ます 。',
+ '術後|じゅつご 初回|しょかい の 離床|りしょう で は 、 起立性|きりつせい 低血圧|ていけつあつ や 気分|きぶん 不快|ふかい に 注意|ちゅうい します 。',
+ '手術室|しゅじゅつしつ へ の 出棟|しゅっとう 前|まえ に 、 義歯|ぎし や 貴金属|ききんぞく が 外されて|はずされて いる か 確認|かくにん しました 。',
+ '全身|ぜんしん 麻酔|ますい 後|ご の 帰室|きしつ 直後|ちょくご は 、 呼吸|こきゅう 状態|じょうたい と 意識|いしき レベル|れべる を 頻回|ひんかい に 観察|かんさつ します 。',
+ '清拭|せいしき と 陰部|いんぶ 洗浄|せんじょう を 行い|おこない 、 皮膚|ひふ の 乾燥|かんそう 部位|ぶい に 保湿剤|ほしつざい を 塗布|とふ しました 。',
+ 'シャワー浴|しゃわーよく の 許可|きょか が 出た|でた ため 、 {TIME} に 介助|かいじょ にて 実施|じっし 予定|よてい です 。',
+ '口腔|こうくう ケア|けあ を 毎食後|まいしょくご に 実施|じっし し 、 誤嚥性|ごえんせい 肺炎|はいえん の 予防|よぼう に 努めて|つとめて い ます 。',
+ '痰|たん の 喀出|かくしゅつ が 困難|こんなん な ため 、 ネブライザー|ねぶらいざー 吸入|きゅうにゅう 後|ご に 口腔内|こうくうない 吸引|きゅういん を 行い|おこない ました 。',
+ '呼吸音|こきゅうおん を 聴診|ちょうしん したところ 、 右下肺野|みぎかはいや に 湿性|しっせい ラ音|らおん を 聴取|ちょうしゅ しました 。',
+ '浮腫|ふしゅ の 程度|ていど を 評価|ひょうか する ため 、 毎朝|まいあさ 起床|きしょう 時|じ に 体重|たいじゅう 測定|そくてい を 行って|おこなって い ます 。',
+ '塩分|えんぶん 制限|せいげん 食|しょく の 必要性|ひつようせい について 、 栄養士|えいようし と とも に 指導|しどう を 行い|おこない ました 。',
+ '退院|たいいん 後|ご の 生活|せいかつ 指導|しどう と 自己|じこ 管理|かんり ノート|のーと の 記入|きにゅう 方法|ほうほう を ご家族|ごかぞく に 説明|せつめい しました 。',
+ '理学|りがく 療法士|りょうほうし と カンファレンス|かんふぁれんす を 行い|おこない 、 歩行器|ほこうき 訓練|くんれん の 進捗|しんちょく を 共有|きょうゆう しました 。',
+ '地域|ちいき 連携室|れんけいしつ の ソーシャルワーカー|そーしゃるわーかー と 訪問|ほうもん 看護|かんご の 導入|どうにゅう を 調整|ちょうせい して い ます 。',
+ '主治医|しゅじい から ご家族|ごかぞく へ 病状|びょうじょう と 今後|こんご の 治療|ちりょう 方針|ほうしん について ムンテラ|むんてら が あり ました 。',
+ 'ご本人|ごほんにん の 意思|いし 決定|けってい を 尊重|そんちょう し 、 ケア|けあ プラン|ぷらん の 見直し|みなおし を 検討|けんとう します 。',
+ 'インシデント|いんしでんと 発生|はっせい 時|じ は 速やか|すみやか に 患者|かんじゃ 状態|じょうたい を 確認|かくにん し 、 師長|しちょう へ 報告|ほうこく します 。',
+ '医療|いりょう 安全|あんぜん 対策|たいさく として 、 患者|かんじゃ 氏名|しめい と リストバンド|りすとばんど の 照合|しょうごう を 徹底|てってい して い ます 。',
+ '感染|かんせん 対策|たいさく の ため 、 処置|しょち 前後|ぜんご の 手指|しゅし 衛生|えいせい と 個人|こじん 防護具|ぼうごぐ の 着脱|ちゃくだつ を 遵守|じゅんしゅ します 。',
+ '隔離|かくり 解除|かいじょ の 基準|きじゅん を 満たした|みたした ため 、 {DAY} に 個室|こしつ から 大部屋|おおべや へ 転床|てんしょう します 。',
+ '救急|きゅうきゅう 外来|がいらい から {DEPT} へ 緊急|きんきゅう 入院|にゅういん の 受け入れ|うけいれ 準備|じゅんび を 進め|すすめ ます 。',
+ '申し送り|もうしおくり では 、 夜間|やかん の 変化|へんか と {DAY} の 検査|けんさ 予定|よてい を 簡潔|かんけつ に 伝達|でんたつ します 。',
+ '看護|かんご 記録|きろく は ＳＯＡＰ|そーぷ 形式|けいしき で 客観的|きゃっかんてき 事実|じじつ と アセスメント|あせすめんと を 明確|めいかく に 記載|きさい します 。',
+ '電子|でんし カルテ|かるて の 指示|しじ 受け|うけ 漏れ|もれ が ない か 、 リーダー|りーだー 看護|かんご 師|し と 再確認|さいかくにん しました 。',
+ '本日|ほんじつ も 安全|あんぜん で 丁寧|ていねい な 看護|かんご を 心がけ|こころがけ 、 チーム|ちーむ で 連携|れんけい して まいります 。',
+ '{DEPT} の {NAME} 先生|せんせい に 確認|かくにん の うえ 、 臨時|りんじ 処方|しょほう の 指示|しじ を 受け|うけ ました 。',
+ '{DOC} を 作成|さくせい し 、 {DAY} まで に {DEPT} へ 提出|ていしゅつ いたします 。',
+ '次回|じかい の 病棟|びょうとう カンファレンス|かんふぁれんす は {DAY} の {TIME} から 開始|かいし します 。',
+ '{PROD} の 交換|こうかん 時期|じき と 観察|かんさつ 項目|こうもく を {DOC} に 反映|はんえい して ください 。',
+ 'プリセプター|ぷりせぷたー と 一緒|いっしょ に 輸血|ゆけつ 実施|じっし 前|まえ の 交差|こうさ 適合|てきごう 試験|しけん 結果|けっか を 照合|しょうごう しました 。',
+ 'アレルギー|あれるぎー 歴|れき と 既往歴|きおうれき を 問診|もんしん し 、 禁忌|きんき 薬剤|やくざい を カルテ|かるて に 登録|とうろく しました 。',
+ '意識|いしき レベル|れべる は ＪＣＳ|じぇーしーえす Ｉ−１|いちのいち で 、 見当識|けんとうしき 障害|しょうがい は 認められ|みとめられ ません 。',
+ '瞳孔径|どうこうけい は 左右|さゆう ともに ３ミリ|さんみり で 、 対光|たいこう 反射|はんしゃ も 迅速|じんそく です 。',
+ '麻痺|まひ 側|そく の 良肢位|りょうしい 保持|ほじ と 関節|かんせつ 拘縮|こうしゅく 予防|よぼう の ケア|けあ を 実施|じっし しました 。',
+ '経管|けいかん 栄養|えいよう 注入|ちゅうにゅう 前|まえ に 、 胃管|いかん の 先端|せんたん 位置|いち と 胃内|いない 残渣量|ざんさりょう を 確認|かくにん します 。',
+ '中心|ちゅうしん 静脈|じょうみゃく カテーテル|かてーてる の 刺入部|しにゅうぶ を 消毒|しょうどく し 、 フィルム|ふぃるむ ドレッシング|どれっしんぐ を 貼付|ちょうふ しました 。',
+ '人工|じんこう 呼吸器|こきゅうき の アラーム|あらーむ 設定|せってい と 回路|かいろ の 接続|せつぞく 緩み|ゆるみ を 点検|てんけん しました 。',
+ '排尿|はいにょう 記録|きろく と 残尿|ざんにょう 測定|そくてい を 行い|おこない 、 膀胱|ぼうこう 訓練|くんれん の 計画|けいかく を 評価|ひょうか します 。',
+ 'せん妄|せんもう 予防|よぼう の ため 、 昼夜|ちゅうや の リズム|りずむ 調整|ちょうせい と 環境|かんきょう 整備|せいび を 行い|おこない ました 。',
+ '緩和|かんわ ケア|けあ チーム|ちーむ と 連携|れんけい し 、 呼吸|こきゅう 困難感|こんなんかん の 緩和|かんわ 策|さく を 検討|けんとう して い ます 。',
+ '化学|かがく 療法|りょうほう 施行|しこう 中|ちゅう の ため 、 血管外|けっかんがい 漏出|ろうしゅつ と 骨髄|こつずい 抑制|よくせい の サイン|さいん に 注意|ちゅうい します 。',
+ '小児|しょうに 患者|かんじゃ の 転落|てんらく 防止|ぼうし の ため 、 ベッド柵|べっどさく が 確実|かくじつ に 上がって|あがって いる か 確認|かくにん します 。',
+ '産後|さんご の 子宮|しきゅう 復古|ふっこ 状態|じょうたい と 悪露|おろ の 量|りょう を 観察|かんさつ し 、 授乳|じゅにゅう 指導|しどう を 行い|おこない ました 。',
+ '災害|さいがい 時|じ の 避難|ひなん 経路|けいろ と 酸素|さんそ ボンベ|ぼんべ の 保管|ほかん 場所|ばしょ を スタッフ|すたっふ 全員|ぜんいん で 確認|かくにん しました 。',
+ 'ご家族|ごかぞく へ の 面会|めんかい 制限|せいげん と オンライン|おんらいん 面会|めんかい の 予約|よやく 方法|ほうほう を ご案内|ごあんない しました 。',
+ '夜勤|やきん リーダー|りーだー に 急変|きゅうへん 時|じ の 対応|たいおう フロー|ふろー と 救急|きゅうきゅう カート|かーと の 点検|てんけん 結果|けっか を 報告|ほうこく しました 。',
+ 'クリニカルパス|くりにかるぱす に 沿って|そって 、 術前|じゅつぜん オリエンテーション|おりえんてーしょん を 実施|じっし しました 。',
+ '褥瘡|じょくそう 対策|たいさく チーム|ちーむ の 回診|かいしん で 、 創部|そうぶ の 処置|しょち 方針|ほうしん が 変更|へんこう に なり ました 。',
+ '糖尿病|とうにょうびょう 教育|きょういく 入院|にゅういん の 患者様|かんじゃさま に 、 血糖|けっとう 自己|じこ 測定|そくてい の 手技|しゅぎ を 指導|しどう しました 。',
+ '呼吸|こきゅう リハビリ|りはびり として 、 口すぼめ|くちすぼめ 呼吸|こきゅう と 腹式|ふくしき 呼吸|こきゅう の 練習|れんしゅう を 行い|おこない ました 。',
+ '抗凝固薬|こうぎょうこやく を 内服|ないふく 中|ちゅう の ため 、 出血|しゅっけつ 傾向|けいこう や 皮下|ひか 出血|しゅっけつ の 有無|うむ を 観察|かんさつ します 。',
+ '栄養|えいよう サポート|さぽーと チーム|ちーむ と 相談|そうだん し 、 嚥下|えんげ 調整食|ちょうせいしょく の 形態|けいたい を アップ|あっぷ しました 。',
+ '退院|たいいん 前|まえ カンファレンス|かんふぁれんす で 、 ケアマネジャー|けあまねじゃー と サービス|さーびす 担当者|たんとうしゃ に 申し送り|もうしおくり ました 。',
+ '夜勤|やきん 帯|たい に 不穏|ふおん 行動|こうどう が みられた ため 、 危険物|きけんぶつ の 除去|じょきょ と 環境|かんきょう 調整|ちょうせい を 行い|おこない ました 。'
+];
+
+const WORDS=('バイタルサイン|ばいたるさいん 体温|たいおん 脈拍|みゃくはく 血圧|けつあつ 呼吸数|こきゅうすう 意識レベル|いしきれべる 点滴|てんてき 輸液ポンプ|ゆえきぽんぷ 採血|さいけつ 静脈確保|じょうみゃくかくほ 留置針|りゅうちしん 抗生剤|こうせいざい 鎮痛薬|ちんつうやく 解熱剤|げねつざい 下剤|げざい 利尿薬|りにょうやく 降圧薬|こうあつやく インスリン|いんすりん 与薬|よやく 配薬|はいやく 持参薬|じさんやく 副作用|ふくさよう 副反応|ふくはんのう アレルギー|あれるぎー 禁忌|きんき 処方箋|しょほうせん 麻薬管理|まやくかんり 輸血|ゆけつ 交差適合試験|こうさてきごうしけん 血液培養|けつえきばいよう 心電図|しんでんず 酸素飽和度|さんそほうわど 酸素投与|さんそとうよ 吸引|きゅういん 吸入|きゅうにゅう 喀痰|かくたん 誤嚥性肺炎|ごえんせいはいえん 人工呼吸器|じんこうこきゅうき 気管挿管|きかんそうかん 経管栄養|けいかんえいよう 胃管|いかん 導尿|どうにょう 膀胱留置カテーテル|ぼうこうりゅうちかてーてる 排尿記録|はいにょうきろく 排便状況|はいべんじょうきょう 脱水予防|だっすいよぼう 浮腫|ふしゅ 発赤|ほっせき 腫脹|しゅちょう 疼痛|とうつう 悪寒|おかん 倦怠感|けんたいかん 呼吸困難|こきゅうこんなん 不整脈|ふせいみゃく 低血圧|ていけつあつ 高血糖|こうけっとう 低血糖|ていけっとう 意識障害|いしきしょうがい せん妄|せんもう 褥瘡|じょくそう 体位変換|たいいへんかん 清拭|せいしき 陰部洗浄|いんぶせんじょう 口腔ケア|こうくうけあ 清潔操作|せいけつそうさ 創部処置|そうぶしょち ガーゼ交換|がーぜこうかん 抜糸|ばっし ドレーン|どれーん 排液量|はいえきりょう 術後管理|じゅつごかんり 初回離床|しょかいりしょう リハビリ|りはびり 転倒転落|てんとうてんらく 離床センサー|りしょうせんさー 抑制帯|よくせいたい 観察項目|かんさつこうもく 看護記録|かんごきろく 看護計画|かんごけいかく 申し送り|もうしおくり 電子カルテ|でんしかるて 指示受け|しじうけ 退院支援|たいいんしえん 退院サマリー|たいいんさまりー 地域連携|ちいきれんけい 訪問看護|ほうもんかんご 多職種連携|たしょくしゅれんけい カンファレンス|かんふぁれんす インフォームドコンセント|いんふぉーむどこんせんと 病状説明|びょうじょうせつめい 同意書|どういしょ 問診票|もんしんひょう 既往歴|きおうれき インシデント|いんしでんと アクシデント|あくしでんと ダブルチェック|だぶるちぇっく 指差し確認|ゆびさしかくにん 医療安全|いりょうあんぜん 感染対策|かんせんたいさく 手指衛生|しゅしえいせい 標準予防策|ひょうじゅんよぼうさく 個人防護具|こじんぼうごぐ 隔離解除|かくりかいじょ 日勤帯|にっきんたい 夜勤帯|やきんたい 準夜勤|じゅんやきん 深夜勤|しんやきん リーダー看護師|りーだーかんごし プリセプター|ぷりせぷたー クリニカルパス|くりにかるぱす 救急カート|きゅうきゅうかーと 抗凝固薬|こうぎょうこやく 嚥下調整食|えんげちょうせいしょく ＳｐＯ２|えすぴーおーつー ＮＲＳ|えぬあーるえす ＪＣＳ|じぇーしーえす ＳＯＡＰ|そーぷ ＣＴ検査|しーてぃーけんさ ＭＲＩ検査|えむあーるあいけんさ 術後１日目|じゅつごいちにちめ 術後３日目|じゅつごみっかめ ２時間おき|にじかんおき １５分観察|じゅうごふんかんさつ ２リットル|にりっとる ３７・５度|さんじゅうななてんごど').split(' ');
+const parseTok=tok=>{const i=tok.indexOf('|');return i<0?{t:tok,r:tok}:{t:tok.slice(0,i),r:tok.slice(i+1)};};
+const WORDS_P=WORDS.map(parseTok);
+const SLOTS_P={};for(const [k,arr] of Object.entries(SLOTS))SLOTS_P[k]=arr.map(s=>s.trim().split(/\s+/).map(parseTok));
+
+function expandTemplate(tmpl,instantiate=true){
+ const disabledSet=new Set((typeof ST!=='undefined'&&ST&&ST.disabledWords)||[]);
+ const segs=[];
+ for(const tok of tmpl.trim().split(/\s+/)){
+  if(SLOTS_P[tok]){
+   const allOpts=SLOTS_P[tok];
+   const validOpts=allOpts.filter(opt=>!opt.some(p=>disabledSet.has(p.t)));
+   const opts=validOpts.length?validOpts:allOpts;
+   const pick=instantiate?opts[Math.floor(Math.random()*opts.length)]:opts[0];
+   for(const p of pick)segs.push({...p});
+  }else segs.push(parseTok(tok));
+ }
+ return segs;
+}
+
+function buildMeta(segs){
+ const {units}=computeRec(segs);
+ const romaji=units.map(u=>u.r).join('');
+ const keyCount={},bigramCount={},kanaCount={};
+ for(let i=0;i<romaji.length;i++){
+  const ch=romaji[i];
+  keyCount[ch]=(keyCount[ch]||0)+1;
+  if(i){const bg=romaji[i-1]+ch;bigramCount[bg]=(bigramCount[bg]||0)+1;}
+ }
+ for(const u of units)kanaCount[u.k]=(kanaCount[u.k]||0)+1;
+ return {romaji,len:romaji.length,keyCount,bigramCount,kanaCount};
+}
+
+const CORPUS_INDEX=CORPUS.map((tmpl,i)=>{
+ const baseSegs=expandTemplate(tmpl,false);
+ const allPossibleSegs=[];
+ for(const tok of tmpl.trim().split(/\s+/)){
+  if(SLOTS_P[tok]){for(const opt of SLOTS_P[tok])for(const p of opt)allPossibleSegs.push(p);}
+  else allPossibleSegs.push(parseTok(tok));
+ }
+ return {i,tmpl,hasSlot:/\{[A-Z]+\}/.test(tmpl),baseSegs,allPossibleSegs,meta:buildMeta(baseSegs)};
+});
+const CORPUS_P=CORPUS_INDEX.map(x=>x.baseSegs);
+
+const CHAR_READ={
+ 'ＳｐＯ２':['えす', 'ぴー', 'おー', 'つー'],
+ 'ＮＲＳ':['えぬ', 'あーる', 'えす'],
+ 'ＪＣＳ':['じぇー', 'しー', 'えす'],
+ 'ＳＯＡＰ':['そー', 'ぷ'],
+ 'ＣＴ':['しー', 'てぃー'],
+ 'ＭＲＩ':['えむ', 'あーる', 'あい'],
+ 'ＣＴ検査':['しー', 'てぃー', 'けん', 'さ'],
+ 'ＭＲＩ検査':['えむ', 'あーる', 'あい', 'けん', 'さ'],
+ '術後１日目':['じゅつ', 'ご', 'いち', 'にち', 'め'],
+ '術後３日目':['じゅつ', 'ご', 'みっ', 'か', 'め'],
+ '２時間おき':['に', 'じ', 'かん', 'おき'],
+ '１５分観察':['じゅうご', 'ふん', 'かん', 'さつ'],
+ '２リットル':['に', 'りっとる'],
+ '３７・５度':['さんじゅうなな', 'てん', 'ご', 'ど'],
+ '第１':['だい', 'いち'],'第２':['だい', 'に'],'第３':['だい', 'さん'],
+ '体温':['たい', 'おん'],'脈拍':['みゃく', 'はく'],'血圧':['けつ', 'あつ'],'呼吸':['こ', 'きゅう'],'意識':['い', 'しき'],
+ '点滴':['てん', 'てき'],'輸液':['ゆ', 'えき'],'採血':['さい', 'けつ'],'静脈':['じょう', 'みゃく'],'確保':['かく', 'ほ'],
+ '留置':['りゅう', 'ち'],'抗生剤':['こう', 'せい', 'ざい'],'鎮痛薬':['ちん', 'つう', 'やく'],'解熱剤':['げ', 'ねつ', 'ざい'],
+ '下剤':['げ', 'ざい'],'利尿薬':['り', 'にょう', 'やく'],'降圧薬':['こう', 'あつ', 'やく'],'与薬':['よ', 'やく'],
+ '配薬':['はい', 'やく'],'持参薬':['じ', 'さん', 'やく'],'副作用':['ふく', 'さ', 'よう'],'副反応':['ふく', 'はん', 'のう'],
+ '禁忌':['きん', 'き'],'処方箋':['しょ', 'ほう', 'せん'],'麻薬':['ま', 'やく'],'管理':['かん', 'り'],'輸血':['ゆ', 'けつ'],
+ '検査':['けん', 'さ'],'培養':['ばい', 'よう'],'心電図':['しん', 'でん', 'ず'],'酸素':['さん', 'そ'],'投与':['とう', 'よ'],
+ '吸引':['きゅう', 'いん'],'吸入':['きゅう', 'にゅう'],'喀痰':['かく', 'たん'],'肺炎':['はい', 'えん'],'挿管':['そう', 'かん'],
+ '栄養':['えい', 'よう'],'胃管':['い', 'かん'],'導尿':['どう', 'にょう'],'膀胱':['ぼう', 'こう'],'排尿':['はい', 'にょう'],
+ '排便':['はい', 'べん'],'脱水':['だっ', 'すい'],'予防':['よ', 'ぼう'],'浮腫':['ふ', 'しゅ'],'発赤':['ほっ', 'せき'],
+ '腫脹':['しゅ', 'ちょう'],'疼痛':['とう', 'つう'],'悪寒':['お', 'かん'],'倦怠感':['けん', 'たい', 'かん'],'不整脈':['ふ', 'せい', 'みゃく'],
+ '低血圧':['てい', 'けつ', 'あつ'],'高血糖':['こう', 'けっ', 'とう'],'低血糖':['てい', 'けっ', 'とう'],'障害':['しょう', 'がい'],
+ '褥瘡':['じょく', 'そう'],'体位':['たい', 'い'],'変換':['へん', 'かん'],'清拭':['せい', 'しき'],'洗浄':['せん', 'じょう'],
+ '口腔':['こう', 'くう'],'清潔':['せい', 'けつ'],'操作':['そう', 'さ'],'創部':['そう', 'ぶ'],'処置':['しょ', 'ち'],
+ '交換':['こう', 'かん'],'抜糸':['ばっ', 'し'],'排液':['はい', 'えき'],'術後':['じゅつ', 'ご'],'離床':['り', 'しょう'],
+ '転倒':['てん', 'とう'],'転落':['てん', 'らく'],'観察':['かん', 'さつ'],'項目':['こう', 'もく'],'記録':['き', 'ろく'],
+ '計画':['けい', 'かく'],'申し送り':['もうし', 'おく', 'り'],'カルテ':['かるて'],'指示':['し', 'じ'],'退院':['たい', 'いん'],
+ '支援':['し', 'えん'],'地域':['ち', 'いき'],'連携':['れん', 'けい'],'訪問':['ほう', 'もん'],'看護':['かん', 'ご'],
+ '説明':['せつ', 'めい'],'同意書':['どう', 'い', 'しょ'],'問診票':['もん', 'しん', 'ひょう'],'既往歴':['き', 'おう', 'れき'],
+ '確認':['かく', 'にん'],'安全':['あん', 'ぜん'],'感染':['かん', 'せん'],'対策':['たい', 'さく'],'衛生':['えい', 'せい'],
+ '隔離':['かく', 'り'],'解除':['かい', 'じょ'],'日勤':['にっ', 'きん'],'夜勤':['や', 'きん'],'病棟':['びょう', 'とう'],
+ '外来':['がい', 'らい'],'手術室':['しゅ', 'じゅつ', 'しつ'],'担当医':['たん', 'とう', 'い'],'主治医':['しゅ', 'じ', 'い'],
+ '報告':['ほう', 'こく'],'共有':['きょう', 'ゆう'],'本日':['ほん', 'じつ'],'明日':['あす'],'今週':['こん', 'しゅう'],
+ '来週':['らい', 'しゅう'],'午前':['ご', 'ぜん'],'午後':['ご', 'ご'],'夕方':['ゆう', 'がた'],'夜間':['や', 'かん'],
+ '変更':['へん', 'こう'],'中止':['ちゅう', 'し'],'開始':['かい', 'し'],'完了':['かん', 'りょう'],'予定':['よ', 'てい'],
+ '結果':['けっ', 'か'],'状態':['じょう', 'たい'],'経過':['けい', 'か'],'良好':['りょう', 'こう'],'異常':['い', 'じょう'],
+ '低下':['てい', 'か'],'減少':['げん', 'しょう'],'増加':['ぞう', 'か'],'実施':['じっ', 'し'],'継続':['けい', 'ぞく']
+};
+const KANJI_DICT={};
+for(const [word,readings] of Object.entries(CHAR_READ)){
+ if(Array.from(word).length!==readings.length)continue;
+ Array.from(word).forEach((ch,i)=>{
+  if(!KANJI_DICT[ch])KANJI_DICT[ch]=new Set();
+  KANJI_DICT[ch].add(readings[i]);
+ });
+}
+const ALT_READINGS={'会':['え','かい'],'生':['せい','しょう','い','なま'],'日':['にち','じつ','ひ','か'],'行':['こう','ぎょう','い','おこな'],'上':['じょう','うえ','あ'],'下':['か','げ','した'],'大':['だい','たい','おお'],'人':['じん','にん','ひと'],'中':['ちゅう','じゅう','なか'],'長':['ちょう','なが'],'明':['めい','みょう','あか'],'今':['こん','いま'],'後':['ご','こう','あと'],'方':['ほう','かた'],'分':['ぶん','ふん','わ'],'本':['ほん','もと'],'手':['しゅ','て'],'出':['しゅつ','すい','で','だ'],'見':['けん','み']};
+for(const [ch,rs] of Object.entries(ALT_READINGS)){
+ if(!KANJI_DICT[ch])KANJI_DICT[ch]=new Set();
+ for(const r of rs)KANJI_DICT[ch].add(r);
+}
+for(const [d,rs] of Object.entries(SINGLE_DIGIT_READINGS)){
+ const fd=toFullDigit(d);
+ if(!KANJI_DICT[d])KANJI_DICT[d]=new Set();
+ if(!KANJI_DICT[fd])KANJI_DICT[fd]=new Set();
+ for(const r of rs){KANJI_DICT[d].add(r);KANJI_DICT[fd].add(r);}
+}
+for(let c=0;c<26;c++){
+ const up=String.fromCharCode(0xFF21+c);
+ const lo=String.fromCharCode(0xFF41+c);
+ if(!KANJI_DICT[up])KANJI_DICT[up]=new Set();
+ KANJI_DICT[up].add(up);
+ KANJI_DICT[up].add(lo);
+}
+function syncExtraDicts(){
+ for(const [ch,rs] of Object.entries(ST.extraAltReadings||{})){
+  if(!KANJI_DICT[ch])KANJI_DICT[ch]=new Set();
+  for(const r of rs)KANJI_DICT[ch].add(r);
+ }
+}
+syncExtraDicts();
+
+const WORD_DICT=new Map();
+for(const s of [...CORPUS_INDEX.flatMap(x=>x.baseSegs),...Object.values(SLOTS_P).flat(2),...WORDS_P]){
+ if(s.t!==s.r)WORD_DICT.set(s.t,s.r);
+}
+function charUnits(seg){
+ const chars=Array.from(seg.t),reading=seg.r;
+ const memo=new Map();
+ function walk(i,off){
+  if(i===chars.length)return off===reading.length?[]:null;
+  const key=i+':'+off;if(memo.has(key))return memo.get(key);
+  const opts=[...(KANJI_DICT[chars[i]]||[chars[i]])].sort((a,b)=>b.length-a.length);
+  for(const r of opts)if(reading.startsWith(r,off)){
+   const rest=walk(i+1,off+r.length);
+   if(rest){const ans=[r,...rest];memo.set(key,ans);return ans;}
+  }
+  memo.set(key,null);return null;
+ }
+ return walk(0,0);
+}
+
+/* ====== Custom Words & Dictionary Catalog ====== */
+const kataToHira=s=>String(s).replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+const normReading=s=>toFullDigit(kataToHira(String(s).trim())).replace(/\s+/g,'');
+const normNotation=s=>toFullDigit(String(s).trim()).replace(/\s+/g,'');
+
+function getWordBoost(t){
+ const v=Number((ST.wordBoosts||{})[t]);
+ return [1,2,3,5].includes(v)?v:1;
+}
+function boostMultiplier(b){
+ return b===5?9:b===3?5:b===2?2.5:1;
+}
+
+function getAllDictionaryEntries(){
+ const map=new Map();
+ const sentenceCount=new Map();
+ for(const item of CORPUS_INDEX){
+  const seenInItem=new Set();
+  for(const seg of item.allPossibleSegs){
+   if(seg.t===seg.r&&/^[。、・]$/.test(seg.t))continue;
+   if(seg.t.length<=1&&seg.t===seg.r)continue;
+   if(!seenInItem.has(seg.t)){
+    seenInItem.add(seg.t);
+    sentenceCount.set(seg.t,(sentenceCount.get(seg.t)||0)+1);
+   }
+  }
+ }
+ const addBase=(w,source)=>{
+  if(!w||!w.t)return;
+  if(w.t.length<=1&&w.t===w.r)return;
+  if(!map.has(w.t)){
+   map.set(w.t,{
+    t:w.t,
+    r:w.r,
+    altReadings:[],
+    split:(ST.extraBoundaries||{})[w.t]||boundaries[w.t]||'',
+    note:'',
+    source,
+    sentences:sentenceCount.get(w.t)||0
+   });
+  }else{
+   const ex=map.get(w.t);
+   if(ex.r!==w.r&&!ex.altReadings.includes(w.r))ex.altReadings.push(w.r);
+  }
+ };
+ for(const w of WORDS_P)addBase(w,'base');
+ for(const opts of Object.values(SLOTS_P))for(const segs of opts)for(const seg of segs)addBase(seg,'base');
+ for(const item of CORPUS_INDEX)for(const seg of item.baseSegs)addBase(seg,'base');
+
+ for(const cw of (ST.customWords||[])){
+  if(!cw||!cw.t)continue;
+  if(map.has(cw.t)){
+   const ex=map.get(cw.t);
+   ex.isCustom=true;
+   if(cw.r&&cw.r!==ex.r&&!ex.altReadings.includes(cw.r))ex.altReadings.push(cw.r);
+   if(Array.isArray(cw.altReadings))for(const ar of cw.altReadings)if(ar&&ar!==ex.r&&!ex.altReadings.includes(ar))ex.altReadings.push(ar);
+   if(cw.split)ex.split=cw.split;
+   if(cw.note)ex.note=cw.note;
+   ex.addedAt=cw.addedAt||0;
+  }else{
+   map.set(cw.t,{
+    t:cw.t,
+    r:cw.r,
+    altReadings:Array.isArray(cw.altReadings)?[...cw.altReadings]:[],
+    split:cw.split||(ST.extraBoundaries||{})[cw.t]||'',
+    note:cw.note||'',
+    source:'custom',
+    isCustom:true,
+    sentences:sentenceCount.get(cw.t)||0,
+    addedAt:cw.addedAt||0
+   });
+  }
+ }
+ const disabledSet=new Set(ST.disabledWords||[]);
+ return [...map.values()].map(e=>({
+  ...e,
+  isDisabled:disabledSet.has(e.t),
+  boost:getWordBoost(e.t),
+  weakScore:scoreSegs([{t:e.t,r:e.r}])
+ }));
+}
+
+function getAllDrillWords(){
+ const entries=getAllDictionaryEntries().filter(e=>!e.isDisabled);
+ const baseSet=new Set(WORDS_P.map(w=>w.t));
+ return entries.filter(e=>baseSet.has(e.t)||e.isCustom||e.boost>1);
+}
+
+const CUSTOM_SENTENCE_WRAPPERS=[
+ w=>[{t:'本日',r:'ほんじつ'},{t:'の',r:'の'},{t:'申し送り',r:'もうしおくり'},{t:'で',r:'で'},{t:w.t,r:w.r},{t:'について',r:'について'},{t:'確認',r:'かくにん'},{t:'します',r:'します'},{t:'。',r:'。'}],
+ w=>[{t:'電子カルテ',r:'でんしかるて'},{t:'で',r:'で'},{t:w.t,r:w.r},{t:'の',r:'の'},{t:'経過',r:'けいか'},{t:'を',r:'を'},{t:'記録',r:'きろく'},{t:'しました',r:'しました'},{t:'。',r:'。'}],
+ w=>[{t:'担当医',r:'たんとうい'},{t:'へ',r:'へ'},{t:w.t,r:w.r},{t:'の',r:'の'},{t:'状態',r:'じょうたい'},{t:'を',r:'を'},{t:'速やか',r:'すみやか'},{t:'に',r:'に'},{t:'報告',r:'ほうこく'},{t:'しました',r:'しました'},{t:'。',r:'。'}],
+ w=>[{t:'夜勤',r:'やきん'},{t:'スタッフ',r:'すたっふ'},{t:'に',r:'に'},{t:w.t,r:w.r},{t:'の',r:'の'},{t:'注意点',r:'ちゅういてん'},{t:'を',r:'を'},{t:'共有',r:'きょうゆう'},{t:'します',r:'します'},{t:'。',r:'。'}]
+];
+
+function registerOrUpdateWord({rawT,rawR,rawSplit,rawNote,boost}){
+ const t=normNotation(rawT);
+ const r=normReading(rawR);
+ if(!t)return {ok:false,type:'err',msg:'「単語の表記」を入力してください。'};
+ if(!r)return {ok:false,type:'err',msg:'「読み」を入力してください。'};
+
+ const splitClean=normReading(rawSplit||'').replace(/／/g,'/');
+ const noteClean=String(rawNote||'').trim();
+ const existingEntries=getAllDictionaryEntries();
+ const found=existingEntries.find(e=>e.t===t);
+
+ let validBoundary='';
+ let extraAlt='';
+ if(splitClean){
+  if(splitClean.includes('/')){
+   const parts=splitClean.split('/').filter(Boolean);
+   if(parts.length===Array.from(t).length&&parts.join('')===r){
+    validBoundary=parts.join('/');
+   }else{
+    return {
+     ok:false,type:'err',
+     msg:`文字区切り「${splitClean}」は表記（${Array.from(t).length}文字）および読み「${r}」と一致しません。例：「会議」なら「かい/ぎ」のように入力してください。`
+    };
+   }
+  }else if(splitClean!==r){
+   extraAlt=splitClean;
+  }
+ }
+
+ const applyBoundaryAndAlts=(targetT,targetR,boundaryStr,altStr)=>{
+  if(boundaryStr){
+   ST.extraBoundaries[targetT]=boundaryStr;
+   const parts=boundaryStr.split('/');
+   Array.from(targetT).forEach((ch,idx)=>{
+    if(!KANJI_DICT[ch])KANJI_DICT[ch]=new Set();
+    KANJI_DICT[ch].add(parts[idx]);
+    if(!ST.extraAltReadings[ch])ST.extraAltReadings[ch]=[];
+    if(!ST.extraAltReadings[ch].includes(parts[idx]))ST.extraAltReadings[ch].push(parts[idx]);
+   });
+  }
+  if(altStr&&Array.from(targetT).length===1){
+   if(!KANJI_DICT[targetT])KANJI_DICT[targetT]=new Set();
+   KANJI_DICT[targetT].add(altStr);
+   if(!ST.extraAltReadings[targetT])ST.extraAltReadings[targetT]=[];
+   if(!ST.extraAltReadings[targetT].includes(altStr))ST.extraAltReadings[targetT].push(altStr);
+  }
+ };
+
+ if(found){
+  const updates=[];
+  if((ST.disabledWords||[]).includes(t)){
+   ST.disabledWords=ST.disabledWords.filter(x=>x!==t);
+   updates.push('出題・辞典への再登録（削除解除）');
+  }
+  let cw=ST.customWords.find(x=>x.t===t);
+  const ensureCustomRecord=()=>{
+   if(!cw){
+    cw={t:found.t,r:found.r,altReadings:[...found.altReadings],split:found.split||'',note:found.note||'',addedAt:Date.now()};
+    ST.customWords.push(cw);
+   }
+   return cw;
+  };
+
+  if(r!==found.r&&!found.altReadings.includes(r)){
+   const rec=ensureCustomRecord();
+   if(!rec.altReadings.includes(r))rec.altReadings.push(r);
+   updates.push(`別読み「${r}」を追加`);
+  }
+  if(extraAlt&&extraAlt!==found.r&&!found.altReadings.includes(extraAlt)){
+   const rec=ensureCustomRecord();
+   if(!rec.altReadings.includes(extraAlt))rec.altReadings.push(extraAlt);
+   updates.push(`別読み「${extraAlt}」を追加`);
+  }
+  if(validBoundary&&validBoundary!==found.split){
+   const rec=ensureCustomRecord();
+   rec.split=validBoundary;
+   applyBoundaryAndAlts(t,r,validBoundary,'');
+   updates.push(`文字区切り「${validBoundary}」を設定`);
+  }
+  if(noteClean&&noteClean!==found.note){
+   const rec=ensureCustomRecord();
+   rec.note=found.note?(found.note+' / '+noteClean):noteClean;
+   updates.push(`メモ「${noteClean}」を追記`);
+  }
+  const newBoost=Number(boost)||1;
+  if(newBoost>1&&newBoost!==found.boost){
+   ST.wordBoosts[t]=newBoost;
+   updates.push(`出題頻度を「${newBoost}x」に変更`);
+  }
+
+  if(!updates.length){
+   return {
+    ok:true,type:'warn',
+    msg:`「${t}（${found.r}）」はすでに登録されています。新しい情報（別読み・区切り・メモ・頻度変更）がなかったため、元の登録内容のまま維持しました。`
+   };
+  }
+  applyBoundaryAndAlts(t,r,validBoundary,extraAlt);
+  save();
+  return {
+   ok:true,type:'info',
+   msg:`「${t}（${found.r}）」はすでに存在していましたが、新しい情報（${updates.join('、')}）を追加・反映しました。`
+  };
+ }
+
+ const altReadings=extraAlt?[extraAlt]:[];
+ ST.customWords.push({
+  t,r,altReadings,split:validBoundary,note:noteClean,addedAt:Date.now()
+ });
+ const bVal=Number(boost)||1;
+ if(bVal>1)ST.wordBoosts[t]=bVal;
+ else delete ST.wordBoosts[t];
+ applyBoundaryAndAlts(t,r,validBoundary,extraAlt);
+ save();
+ return {
+  ok:true,type:'ok',
+  msg:`新しい単語「${t}（${r}）」を登録しました（出題頻度：${bVal}x）。単語辞典・弱点ドリル・通常出題に反映されます。`
+ };
+}
+
+function isMacPlatform(){
+ const ua=navigator.userAgent||'';
+ const plt=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+ return !/iPhone|iPad|iPod/i.test(ua)&&(/Mac/i.test(plt)||/Macintosh|Mac OS X/i.test(ua));
+}
+function applyKeyboardHints(){
+ const isMac=isMacPlatform();
+ const warn=$('warn');
+ if(warn){
+  warn.textContent=isMac
+   ?'日本語入力がオンです。「英数」キーで半角英数に切り替えてください。'
+   :'日本語入力がオンです。半角／全角キー（または英数キー）で半角英数に切り替えてください。';
+ }
+ const homeKeys=document.querySelector('#home .card .flex.space');
+ if(homeKeys&&isMac){
+  homeKeys.innerHTML='<b>基本操作</b><span><kbd>英数</kbd> ローマ字入力</span><span><kbd>Space</kbd> 変換</span><span><kbd>return</kbd> 確定 → 送信</span>';
+ }
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let G=null,S=null;const RECENT=[];
+function show(...ids){
+ window.scrollTo(0,0);
+ $("warn").style.display="none";
+ document.body.classList.toggle('playing',ids.includes('play'));
+ for(const id of ['home','dict','play','result','ana'])$(id).classList.toggle('hidden',!ids.includes(id));
+}
+function setMsg(t,c){$('msg').textContent=t;$('msg').className=c||'';}
+
+function scoreMeta(meta){
+ let sc=0;
+ for(const [k,cnt] of Object.entries(meta.keyCount))sc+=keyWeak(k)*5*cnt;
+ for(const [bg,cnt] of Object.entries(meta.bigramCount))sc+=biWeak(bg)*cnt;
+ for(const [kn,cnt] of Object.entries(meta.kanaCount))sc+=pauseWeak(kn)*2*cnt;
+ for(const [pair,n] of Object.entries(ST.mistype||{})){
+  if(pair.length>=3&&pair[1]==='→'){const ek=pair[0];if(meta.keyCount[ek])sc+=Math.min(n,20)*0.04*meta.keyCount[ek];}
+ }
+ return sc/Math.sqrt(meta.len||1);
+}
+function scoreSegs(segs){return scoreMeta(buildMeta(segs));}
+
+function sentenceBoostWeight(segs){
+ let mult=1;
+ for(const s of segs){
+  const b=getWordBoost(s.t);
+  if(b>1)mult=Math.max(mult,boostMultiplier(b));
+ }
+ return mult;
+}
+
+function weightedPick(items,weightFn){
+ if(!items.length)return null;
+ const weights=items.map(it=>Math.max(0.01,weightFn(it)));
+ const tot=weights.reduce((a,b)=>a+b,0);
+ let r=Math.random()*tot;
+ for(let i=0;i<items.length;i++){
+  r-=weights[i];
+  if(r<=0)return items[i];
+ }
+ return items[items.length-1];
+}
+
+function pickSentence(){
+ if(G.mode==='wordFocus'&&G.focusWord){
+  return [{t:G.focusWord.t,r:G.focusWord.r}];
+ }
+ if(G.mode==='drill')return makeDrill();
+
+ const corpusWords=new Set(CORPUS_INDEX.flatMap(x=>x.allPossibleSegs.map(s=>s.t)));
+ const disabledSet=new Set(ST.disabledWords||[]);
+ const hasDisabledSeg=segs=>segs.some(s=>disabledSet.has(s.t));
+ const standaloneExtras=getAllDictionaryEntries().filter(e=>!e.isDisabled&&!corpusWords.has(e.t)&&(e.isCustom||e.boost>1));
+ const extraPool=standaloneExtras.map((e,idx)=>{
+  const wrap=CUSTOM_SENTENCE_WRAPPERS[(G.idx+idx)%CUSTOM_SENTENCE_WRAPPERS.length];
+  const segs=wrap(e);
+  return {i:10000+idx,segs,meta:buildMeta(segs),boost:boostMultiplier(e.boost)*(e.isCustom?1.4:1)};
+ });
+
+ let candCorpus=CORPUS_INDEX.filter(x=>!RECENT.includes(x.i)&&!x.baseSegs.some(s=>disabledSet.has(s.t)));
+ if(!candCorpus.length)candCorpus=CORPUS_INDEX.filter(x=>!x.baseSegs.some(s=>disabledSet.has(s.t)));
+ if(!candCorpus.length)candCorpus=CORPUS_INDEX.filter(x=>!RECENT.includes(x.i));
+
+ const pool=candCorpus.map(x=>{
+  let segs=x.hasSlot?expandTemplate(x.tmpl,true):x.baseSegs;
+  if(x.hasSlot&&hasDisabledSeg(segs)){
+   for(let retry=0;retry<8;retry++){
+    const alt=expandTemplate(x.tmpl,true);
+    if(!hasDisabledSeg(alt)){segs=alt;break;}
+   }
+  }
+  const meta=x.hasSlot?buildMeta(segs):x.meta;
+  return {i:x.i,segs,meta,boost:sentenceBoostWeight(segs)};
+ });
+
+ const combined=[...pool,...extraPool];
+ let ch;
+ if(G.mode==='weak'){
+  if(ST.totKeys>=100){
+   const scored=combined.map(x=>({...x,sc:(scoreMeta(x.meta)+0.05)*x.boost}));
+   scored.sort((a,b)=>b.sc-a.sc);
+   const top=scored.slice(0,10);
+   ch=weightedPick(top,x=>x.sc);
+  }else{
+   ch=weightedPick(combined,x=>x.boost);
+  }
+ }else{
+  ch=weightedPick(combined,x=>x.boost);
+ }
+ if(ch.i<10000){
+  RECENT.push(ch.i);if(RECENT.length>25)RECENT.shift();
+ }
+ return ch.segs;
+}
+
+function makeDrill(){
+ const pool=getAllDrillWords();
+ const sc=pool.map(w=>({
+  w,
+  s:Math.pow(scoreSegs([{t:w.t,r:w.r}])+0.04,1.6)*boostMultiplier(w.boost)*(w.isCustom?1.3:1)
+ }));
+ const out=[];const used=new Set();
+ const take=Math.min(6,sc.length);
+ for(let n=0;n<take;n++){
+  const cand=sc.filter(x=>!used.has(x));
+  const pick=weightedPick(cand,x=>x.s);
+  used.add(pick);out.push(pick.w);
+ }
+ const segs=[];out.forEach((w,i)=>{segs.push({t:w.t,r:w.r});segs.push(i<out.length-1?{t:'、',r:'、'}:{t:'。',r:'。'});});
+ return segs;
+}
+
+function getWeakWords(){
+ return getAllDrillWords().map(w=>({
+  w,
+  score:scoreSegs([{t:w.t,r:w.r}])+((w.boost>1)?(w.boost*0.15):0)
+ })).sort((a,b)=>b.score-a.score);
+}
+
+function startWordFocus(wordObj){
+ const count=+$('cnt').value||10;
+ G={
+  mode:'wordFocus',
+  focusWord:{t:wordObj.t,r:wordObj.r},
+  count,
+  block:$('block').checked,
+  noSaveMiss:$('noSaveMiss').checked,
+  idx:-1,
+  results:[]
+ };
+ show('play');nextSentence();
+}
+function startSession(){
+ G={
+  mode:document.querySelector('input[name=mode]:checked').value,
+  count:+$('cnt').value,
+  block:$('block').checked,
+  noSaveMiss:$('noSaveMiss').checked,
+  idx:-1,
+  results:[]
+ };
+ show('play');nextSentence();
+}
+function nextSentence(){
+ if(!G)return;G.idx++;
+ if(G.idx>=G.count){endSession();return;}
+ $('prog').textContent=`（${G.idx+1} / ${G.count} 文目）`;
+ startSentence(pickSentence());$('inp').focus();
+}
+function startSentence(segs){
+ segs=segs.map(s=>({...s}));const rec=computeRec(segs);const segStart=[0];for(const s of segs)segStart.push(segStart[segStart.length-1]+s.r.length);
+ S={segs,rec:rec.per,units:rec.units,reading:segs.map(s=>s.r).join(''),segStart,
+    cur:0,cursor:{seg:0,off:0},comp:'',conv:null,typed:segs.map(()=>[]),
+    startT:null,endT:null,lastT:null,prevKey:null,valid:0,actualKeys:0,spaceValidCount:0,miss:0,caseMissCounted:0,convMiss:0,done:false};
+ setCur(0);
+ initEditor();
+}
+const curAbs=()=>S.cur;
+const expRem=()=>S.reading.slice(S.cur);
+function segAt(a){for(let i=0;i<S.segs.length;i++)if(a<S.segStart[i+1])return i;return S.segs.length-1;}
+function unitAt(a){for(const u of S.units)if(a>=u.off&&a<u.off+u.k.length)return u;return null;}
+function absOf(p){return S.segStart[Math.min(p.seg,S.segs.length)]+p.off;}
+function posFromAbs(a){for(let i=0;i<S.segs.length;i++)if(a<S.segStart[i+1])return {seg:i,off:a-S.segStart[i]};return {seg:S.segs.length,off:0};}
+function setCur(a){S.cur=a;S.cursor=posFromAbs(a);}
+function recordOmittedPunct(n){
+ if(n<=0)return;
+ S.miss+=n;S.convMiss+=n;S.omittedPunct=(S.omittedPunct||0)+n;
+ ST.convMiss+=n;ST.totMiss+=n;ST.totKeys+=n;
+ ST.mistype['句読点（、・。）の打ち忘れ']=(ST.mistype['句読点（、・。）の打ち忘れ']||0)+n;
+}
+function expectedKey(){
+ const exp=expRem();const e=evalComp(S.comp,exp);const {expPos}=matchExp(e.K,exp);const pos=curAbs()+expPos;const u0=unitAt(pos);let stream=null;
+ if(u0){let head=null;if(u0.off===pos)head=u0.r;else if(u0.k[0]==='っ'&&pos===u0.off+1&&u0.r[0]===u0.r[1])head=u0.r.slice(1);
+  if(head!==null){stream=head;for(const u of S.units)if(u.off>u0.off){stream+=u.r;if(stream.length>e.pending.length+3)break;}}}
+ if(stream&&stream.startsWith(e.pending)&&stream.length>e.pending.length){const c=stream[e.pending.length];if(evalComp(S.comp+c,exp).ok)return c;}
+ for(const c of 'aiueoknstmhyrwgzdbpjcfvlxq-,.0123456789')if(evalComp(S.comp+c,exp).ok)return c;
+ return null;
+}
+function recOK(ch,iv,segStartFlag,pos){
+ const k=ST.keys[ch]||(ST.keys[ch]={n:0,miss:0});k.n++;ST.totKeys++;
+ if(S.prevKey&&iv!=null){
+  if(iv<1500){const bg=S.prevKey+ch;const b=ST.bigrams[bg]||(ST.bigrams[bg]={n:0,sum:0});b.n++;b.sum+=iv;ST.biSum+=iv;ST.biN++;ST.recent.push(iv);if(ST.recent.length>400)ST.recent.shift();}
+  const th=Math.max(700,3*median());
+  if(iv>=th&&iv<8000){if(segStartFlag)ST.segPause++;else{const u=unitAt(pos);if(u)ST.pauses[u.k]=(ST.pauses[u.k]||0)+1;}}
+ }
+}
+function recMiss(ek,typed){
+ if(G&&G.noSaveMiss)return;
+ const k=ST.keys[ek]||(ST.keys[ek]={n:0,miss:0});k.n++;k.miss++;ST.totKeys++;ST.totMiss++;const m=ek+'→'+typed;ST.mistype[m]=(ST.mistype[m]||0)+1;
+}
+
+function getDigitSpanAtTarget(tIdx){
+ const u0=S.target[tIdx];
+ if(!u0||!isDigitChar(u0.t))return null;
+ let end=tIdx,numStr='';
+ while(end<S.target.length&&S.target[end].i===u0.i&&isDigitChar(S.target[end].t)){
+  numStr+=S.target[end].t;
+  end++;
+ }
+ return {len:end-tIdx,numStr,readings:intToJpReadings(numStr)};
+}
+
+function alternativePrefixOK(raw){
+ let segIdx=S.cursor.seg,segOff=S.cursor.off;
+ while(segIdx<S.segs.length&&S.segs[segIdx].t===S.segs[segIdx].r&&segOff===0&&isPunct(S.segs[segIdx].r)){segIdx++;}
+ const s=S.segs[segIdx];if(!s)return false;
+ const units=charUnits(s);if(!units)return false;
+ let idx=0,off=0;while(idx<units.length&&off<segOff)off+=units[idx++].length;
+ if(off!==segOff||idx>=units.length)return false;
+ const chars=Array.from(s.t);
+ const target=chars[idx];
+ const opts=new Set(KANJI_DICT[target]||[]);
+
+ if(isDigitChar(target)){
+  let dEnd=idx,numStr='';
+  while(dEnd<chars.length&&isDigitChar(chars[dEnd])){numStr+=chars[dEnd];dEnd++;}
+  for(const nr of intToJpReadings(numStr))opts.add(nr);
+ }
+
+ const f=conv(raw,false),k=f.chunks.map(x=>x.k).join('');
+ return [...opts].some(r=>{
+  const rCmp=isFullAlpha(target)?r.toLowerCase():r;
+  const kCmp=isFullAlpha(target)?k.toLowerCase():k;
+  return rCmp.startsWith(kCmp)&&(!f.pending||[...KEYS].some(key=>key.startsWith(f.pending)&&(isFullAlpha(target)?r.toLowerCase():r).slice(k.length).startsWith((isFullAlpha(target)?T[key].toLowerCase():T[key]))));
+ });
+}
+const inp=$('inp');
+const boundaries={
+ ＳｐＯ２:'えす/ぴー/おー/つー',ＮＲＳ:'えぬ/あーる/えす',ＪＣＳ:'じぇー/しー/えす',ＳＯＡＰ:'そー/ぷ',ＣＴ:'しー/てぃー',ＭＲＩ:'えむ/あーる/あい',
+ 体温:'たい/おん',脈拍:'みゃく/はく',血圧:'けつ/あつ',点滴:'てん/てき',採血:'さい/けつ',留置:'りゅう/ち',与薬:'よ/やく',配薬:'はい/やく',
+ 禁忌:'きん/き',輸血:'ゆ/けつ',検査:'けん/さ',酸素:'さん/そ',吸引:'きゅう/いん',吸入:'きゅう/にゅう',喀痰:'かく/たん',肺炎:'はい/えん',
+ 挿管:'そう/かん',胃管:'い/かん',導尿:'どう/にょう',膀胱:'ぼう/こう',排尿:'はい/にょう',排便:'はい/べん',脱水:'だっ/すい',予防:'よ/ぼう',
+ 浮腫:'ふ/しゅ',発赤:'ほっ/せき',腫脹:'しゅ/ちょう',疼痛:'とう/つう',悪寒:'お/かん',褥瘡:'じょく/そう',清拭:'せい/しき',口腔:'こう/くう',
+ 創部:'そう/ぶ',処置:'しょ/ち',抜糸:'ばっ/し',術後:'じゅつ/ご',離床:'り/しょう',転倒:'てん/とう',転落:'てん/らく',観察:'かん/さつ',
+ 記録:'き/ろく',指示:'し/じ',退院:'たい/いん',連携:'れん/けい',看護:'かん/ご',確認:'かく/にん',感染:'かん/せん',隔離:'かく/り',
+ 日勤:'にっ/きん',夜勤:'や/きん',病棟:'びょう/とう',外来:'がい/らい',報告:'ほう/こく',共有:'きょう/ゆう',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ'
+};
+const RANK_TIERS=[
+ {min:0,name:'D-（タイピング初心者）'},
+ {min:38,name:'D（タイピング初心者）'},
+ {min:78,name:'D+（タイピング初心者）'},
+ {min:115,name:'C-（初級者）'},
+ {min:145,name:'C（初級者）'},
+ {min:180,name:'C+（初級者）'},
+ {min:210,name:'B-（中級者）'},
+ {min:235,name:'B（中級者）'},
+ {min:260,name:'B+（中級者）'},
+ {min:290,name:'A-（準上級者）'},
+ {min:320,name:'A（準上級者）'},
+ {min:355,name:'A+（準上級者）'},
+ {min:385,name:'S-（上級者）'},
+ {min:430,name:'S（上級者）'},
+ {min:475,name:'S+（上級者）'},
+ {min:525,name:'SS-（競技レベル）'},
+ {min:615,name:'SS（競技レベル）'},
+ {min:705,name:'SS+（競技レベル）'},
+ {min:795,name:'SSS-（競技トップレベル）'},
+ {min:875,name:'SSS（競技トップレベル）'},
+ {min:950,name:'SSS+（競技トップレベル）'}
+];
+const EFF_TIERS=[
+ {min:0,name:'D-'},{min:56.4,name:'D'},{min:62.8,name:'D+'},
+ {min:69.2,name:'C-'},{min:75.6,name:'C'},{min:82.0,name:'C+'},
+ {min:88.4,name:'B-'},{min:94.8,name:'B'},{min:95.4,name:'B+'},
+ {min:96.0,name:'A-'},{min:96.5,name:'A'},{min:97.0,name:'A+'},
+ {min:97.5,name:'S-'},{min:98.0,name:'S'},{min:98.4,name:'S+'},
+ {min:98.8,name:'SS-'},{min:99.1,name:'SS'},{min:99.4,name:'SS+'},
+ {min:99.6,name:'SSS-'},{min:99.8,name:'SSS'},{min:99.9,name:'SSS+'}
+];
+const ranks=RANK_TIERS.map(t=>t.name);
+const tier=k=>{let idx=0;for(let i=0;i<RANK_TIERS.length;i++)if(k>=RANK_TIERS[i].min)idx=i;return idx;};
+const effTier=e=>{let idx=0;for(let i=0;i<EFF_TIERS.length;i++)if(e>=EFF_TIERS[i].min)idx=i;return idx;};
+const speed=k=>Math.floor(k);
+function optimalRomajiLen(segs){
+ const {units}=computeRec(segs);
+ let total=0;
+ for(const u of units){
+  if(/^[A-Za-z0-9０-９Ａ-Ｚａ-ｚ]$/.test(u.k))total+=1;
+  else total+=u.r.length;
+ }
+ return Math.max(1,total);
+}
+function calcEfficiencyPct(optLen,actualKeys){
+ if(!actualKeys||actualKeys<=0)return 100;
+ const raw=clamp(optLen/actualKeys,0.50,1);
+ const t=(1-raw)/0.50;
+ const scaled=1-0.50*Math.pow(t,1.35);
+ return +(clamp(scaled,0.50,1)*100).toFixed(1);
+}
+function calcInputSpeed(kpm,effPct){
+ return kpm*(effPct/100);
+}
+function guide(k){
+ return '<details><summary>ランク一覧・入力速度／打鍵速度／打鍵効率の計算方法</summary><table><tr><th>基準値（打鍵/分）</th><th>打鍵/秒の目安</th><th>ゲーム内ランク</th></tr>'+RANK_TIERS.map((t,i)=>{
+  const nxt=RANK_TIERS[i+1];
+  const rangeStr=nxt?`${t.min}〜${nxt.min-1}`:`${t.min}〜`;
+  const kpsStr=nxt?`${(t.min/60).toFixed(1)}〜${((nxt.min-1)/60).toFixed(1)} 回/秒`:`${(t.min/60).toFixed(1)} 回/秒〜`;
+  return `<tr class="${i===tier(k)?'current':''}"><td>${rangeStr}</td><td>${kpsStr}</td><td>${t.name}</td></tr>`;
+ }).join('')+'</table><small><b>入力速度（メイン）</b>＝打鍵速度×(打鍵効率÷100)。<b>打鍵効率（サブ）</b>＝推奨ローマ字最短文字数（英数字は1文字）÷実入力キー数（誤タイプ・Backspace・Deleteを含む。Space・Enter・矢印除く）の比率（50%以下を最低評価）を非線形カーブ（高効率帯は緩やか・低効率帯は急勾配）で50%〜100%にマッピング（最大5割減・80%付近で約1.5割減）。<b>打鍵速度（サブ）</b>＝有効打鍵数÷計測時間×60。</small></details>';
+}
+$('guide').innerHTML=guide();
+$('toggle').onclick=()=>{const hide=$('rm').classList.toggle('hidden');$('rm').style.display=hide?'none':'';$('toggle').textContent=hide?'ガイドを表示':'ガイドを隠す'};
+function readings(s){
+ const customB=(ST.extraBoundaries||{})[s.t];
+ const parts=(customB||boundaries[s.t])?.split("/");
+ if(parts?.join("")===s.r&&parts.length===Array.from(s.t).length)return parts;
+ if(s.t===s.r)return [...s.r];
+ const known=charUnits(s);if(known)return known;
+ const chars=Array.from(s.t);
+ const cache=new Map();
+ function split(i,j){
+  if(i===chars.length)return j===s.r.length?{score:0,path:[]}:null;
+  const id=i+','+j;if(cache.has(id))return cache.get(id);
+  let best=null;
+  for(let k=j+1;k<=s.r.length-chars.length+i+1;k++){
+   const rest=split(i+1,k);if(!rest)continue;
+   const r=s.r.slice(j,k),t=chars[i];
+   let score=rest.score+(r===t?100:KANJI_DICT[t]?.has(r)?20:0)-Math.abs(r.length-2);
+   if(/^[ゃゅょぁぃぅぇぉんっ]/.test(r)&&t!==r)score-=8;
+   if(!best||score>best.score)best={score,path:[r,...rest.path]};
+  }
+  cache.set(id,best);return best;
+ }
+ const res=split(0,0);
+ return res?res.path:[s.r];
+}
+function initEditor(){
+ S.cells=[];S.undo=[];S.redo=[];S.target=[];S.caret=0;S.errTargetIdx=null;S.errTargets=new Set();S.caseTargets=new Set();S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;
+ let a=0;
+ S.segs.forEach((s,i)=>{
+  const chars=Array.from(s.t);
+  let parts=readings(s);
+  if(parts.length!==chars.length){
+   parts=chars.map((_,idx)=>idx===0?s.r:'');
+  }
+  chars.forEach((ch,j)=>{
+   const k=parts[j]??'';
+   S.target.push({t:ch,k,a,i});
+   a+=k.length;
+  });
+ });
+ inp.value='';inp.readOnly=true;inp.setAttribute('inputmode','none');
+ const modeLabel=G.mode==='wordFocus'?('単語集中：'+(G.focusWord?G.focusWord.t:'')):({weak:'弱点優先',random:'ランダム',drill:'弱点ドリル'})[G.mode];
+ $('prog').textContent=modeLabel+(G.noSaveMiss?'（誤履歴非保存）':'')+'　'+(G.idx+1)+' / '+G.count+' 文';
+ setMsg('');draw(0);
+}
+const join=(arr,key)=>arr.map(c=>c[key]).join('');
+function snapshot(){return {cells:S.cells.slice(),a:inp.selectionStart,b:inp.selectionEnd}}
+function saveUndo(){S.undo.push(snapshot());if(S.undo.length>150)S.undo.shift();S.redo=[]}
+function restore(from,to){
+ if(!from.length)return;
+ to.push(snapshot());const x=from.pop();S.cells=x.cells;S.prevKey=null;S.errTargetIdx=null;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');draw(x.a,x.b);
+}
+function parseCells(raw){
+ const {chunks,pending}=conv(raw,false);
+ const cells=[];
+ for(const {k,r} of chunks){
+  for(let i=0;i<k.length;i++)cells.push({t:k[i],k:k[i],r:i?r.slice(1):k.length>1?r[0]:r});
+ }
+ for(const t of pending)cells.push({t,k:t,r:t,pending:true});
+ return cells;
+}
+function context(a){
+ let l=a;while(l&&S.cells[l-1].pending)l--;
+ const raw=join(S.cells.slice(l,a),'r'),prefix=join(S.cells.slice(0,l),'k');
+ let p=0,ok=true;
+ for(const cell of S.cells.slice(0,l)){
+  if(isPunct(S.reading[p])&&!isPunct(cell.k))p=skipPunctAt(S.reading,p);
+  const target=S.target.find(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(cell.k)&&toHalfDigit(u.t)===toHalfDigit(cell.k));
+  if(target){p+=target.k.length;continue;}
+  if(S.reading.startsWith(cell.k,p)){p+=cell.k.length;continue;}
+  const alphaTarget=S.target.find(u=>u.a===p&&isTargetAlpha(u.t)&&isTargetAlpha(cell.k)&&u.t.toLowerCase()===cell.k.toLowerCase());
+  if(alphaTarget){p+=alphaTarget.k.length;continue;}
+  ok=false;break;
+ }
+ return {l,raw,pos:p,ok};
+}
+function numericReadingPrefix(raw,pos){
+ const idx=S.target.findIndex(u=>u.a===pos&&isDigitChar(u.t));
+ if(idx<0||!raw)return false;
+ const span=getDigitSpanAtTarget(idx);
+ if(!span)return false;
+ if(span.len===1&&!isDigitChar(S.target[idx].k))return false;
+ const parsed=conv(raw,false);
+ const kana=parsed.chunks.map(x=>x.k).join('');
+ return span.readings.some(reading=>{
+  if(!reading.startsWith(kana))return false;
+  return !parsed.pending||feasible(parsed.pending,reading.slice(kana.length));
+ });
+}
+function numericRunAt(a){
+ let start=a;
+ while(start>0&&!S.cells[start-1].fixed&&S.cells[start-1].numericReading)start--;
+ return {start,raw:join(S.cells.slice(start,a),'r')};
+}
+function type(ch,isRec=false){
+ if(!isRec&&S)S.actualKeys=(S.actualKeys||0)+1;
+ const a=inp.selectionStart,b=inp.selectionEnd,{l,raw,pos,ok}=context(a);
+ if(S.cells.length>400&&a===b)return;
+ const t=performance.now();if(S.startT===null)S.startT=t;
+ setCur(pos);S.comp=raw;
+ const digitDirect=/^[0-9]$/.test(ch)&&!raw&&S.target.some(u=>u.a===pos&&isDigitChar(u.t)&&toHalfDigit(u.t)===ch);
+ const alphaDirect=ok&&!raw&&targetAlphaAt(pos,ch);
+ const numRun=numericRunAt(a);
+ const numPos=numRun.start===a?pos:(S.cells[numRun.start].numericPos??pos);
+ const numericValid=numericReadingPrefix(numRun.raw+ch,numPos);
+ if(!numericValid&&numRun.start<a){
+  const idx=S.target.findIndex(u=>u.a===numPos&&isDigitChar(u.t));
+  const span=idx>=0?getDigitSpanAtTarget(idx):null;
+  const kana=conv(numRun.raw,true).chunks.map(c=>c.k).join('');
+  if(span&&span.len===1&&span.readings.includes(kana)){
+   const u=S.target[idx];
+   S.cells.splice(numRun.start,a-numRun.start,{t:u.t,k:u.k,r:numRun.raw,fixed:true,spaceUnconfirmed:true});
+   draw(numRun.start+1);
+   type(ch,true);
+   return;
+  }
+ }
+ const rawValid=digitDirect||alphaDirect||numericValid||evalComp(raw+ch,expRem()).ok||alternativePrefixOK(raw+ch);
+ const valid=rawValid;
+ if(!valid&&ok){
+  const ek=expectedKey()||ch;recMiss(ek,ch);S.miss++;S.prevKey=null;
+  const {expPos}=matchExp(evalComp(raw,expRem()).K,expRem());
+  const errPos=pos+expPos;
+  const hit=S.target.findIndex(u=>errPos>=u.a&&errPos<u.a+u.k.length);
+  const targetIdx=hit>=0?hit:S.target.findIndex(u=>u.a+u.k.length>pos);
+  S.errTargetIdx=targetIdx;
+  setMsg('読みを確認してください。入力したキー「'+ch+'」'+(G.block?'は無視しました。':''),'e');
+  if(G.block){draw();return}
+ }else if(ok){
+  S.errTargetIdx=null;
+  recOK(ch,S.lastT===null?null:t-S.lastT,!raw&&S.segStart.includes(pos),pos);
+  S.prevKey=ch;setMsg('');
+ }else{S.errTargetIdx=null;S.prevKey=null;}
+ S.lastT=t;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;saveUndo();
+ const uAlpha=alphaDirect?S.target.find(x=>x.a===pos&&isTargetAlpha(x.t)):null;
+ const alphaOutChar=uAlpha?(isFullAlpha(uAlpha.t)?toFullAlpha(ch):ch):ch;
+ const cells=alphaDirect?[{t:alphaOutChar,k:alphaOutChar,r:ch}]:parseCells(raw+ch);
+ if(numericValid){
+  const newCells=parseCells(numRun.raw+ch).map(cell=>({...cell,numericReading:true,numericPos:numPos}));
+  S.cells.splice(numRun.start,b-numRun.start,...newCells);draw(numRun.start+newCells.length);
+ }else{S.cells.splice(l,b-l,...cells);draw(l+cells.length);}
+}
+function reconvertUnfixedAround(pos){
+ if(!S||!S.cells.length)return pos;
+ let start=pos;
+ while(start>0&&!S.cells[start-1].fixed)start--;
+ let end=pos;
+ while(end<S.cells.length&&!S.cells[end].fixed)end++;
+ if(start>=end)return pos;
+ const run=S.cells.slice(start,end);
+ const relCursor=pos-start;
+ const rawBefore=join(run.slice(0,relCursor),'r');
+ const rawAfter=join(run.slice(relCursor),'r');
+ const rawTotal=rawBefore+rawAfter;
+ const parsed=parseCells(rawTotal);
+ if(run.some(c=>c.numericReading)){
+  const numPos=run.find(c=>c.numericPos!==undefined)?.numericPos;
+  if(numPos!==undefined&&numericReadingPrefix(rawTotal,numPos)){
+   for(const cell of parsed){cell.numericReading=true;cell.numericPos=numPos;}
+  }
+ }
+ S.cells.splice(start,end-start,...parsed);
+ let accR=0,newRel=parsed.length;
+ for(let i=0;i<parsed.length;i++){
+  if(accR>=rawBefore.length){newRel=i;break;}
+  accR+=parsed[i].r.length;
+ }
+ return start+newRel;
+}
+function erase(back){
+ let a=inp.selectionStart,b=inp.selectionEnd;
+ if(a===b){if(back)a--;else b++}
+ if(a<0||b>S.cells.length)return;
+ S.actualKeys=(S.actualKeys||0)+1;
+ saveUndo();S.cells.splice(a,b-a);
+ const nextCaret=reconvertUnfixedAround(a);
+ S.prevKey=null;S.errTargetIdx=null;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');draw(nextCaret);
+}
+function convert(space){
+ if(S.cells.some(c=>c.numericReading)){
+  const normalized=[];
+  for(let i=0;i<S.cells.length;){
+   if(!S.cells[i].numericReading){normalized.push(S.cells[i++]);continue;}
+   let j=i;while(j<S.cells.length&&S.cells[j].numericReading)j++;
+   normalized.push(...parseCells(join(S.cells.slice(i,j),'r')));
+   i=j;
+  }
+  S.cells=normalized;
+  inp.value=join(S.cells,'t');inp.setSelectionRange(S.cells.length,S.cells.length);
+ }
+
+ saveUndo();S.prevKey=null;
+ const cells=S.cells.map(c=>c.pending&&c.t==='n'?{t:'ん',k:'ん',r:'n'}:c);
+ const n=cells.length,m=S.target.length;
+ const dp=Array.from({length:n+1},()=>new Float64Array(m+1));
+ const moves=dp.map(()=>new Int16Array(m+1));
+ const targetSpan=dp.map(()=>new Int16Array(m+1).fill(1));
+ for(let i=n-1;i>=0;i--){
+  dp[i][m]=n-i;
+  for(let j=m-1;j>=0;j--){
+   const u=S.target[j],c=cells[i];
+   let cost=1+dp[i+1][j],move=0,tStep=1;
+   const skip=(isPunct(u.k)?.01:1.2)+dp[i][j+1];
+   if(skip<cost){cost=skip;move=-1;tStep=1;}
+   const options=c.fixed
+    ?[u.k]
+    :isTargetAlpha(u.t)
+     ?[u.t,u.k]
+     :space?[u.k,...(KANJI_DICT[u.t]||[])]:u.k===u.t?[u.k]:[];
+   for(const k of options){
+    const len=c.fixed?1:k.length;
+    if(i+len>n)continue;
+    if(c.fixed?(c.t!==u.t&&!(isTargetAlpha(c.t)&&isTargetAlpha(u.t)&&c.t.toLowerCase()===u.t.toLowerCase())):cells.slice(i,i+len).some((x,h)=>x.fixed||!matchKanaChar(x.k,k[h])))continue;
+    const casePen=(isFullAlpha(u.t)&&isAsciiAlpha(cells[i].r)&&!fullAlphaSameCase(u.t,cells[i].r))?0.05:0;
+    const next=dp[i+len][j+1]+(matchKanaChar(k,u.k)?0:.1)+casePen;
+    if(next<=cost){cost=next;move=len;tStep=1;}
+   }
+   if(!c.fixed&&isDigitChar(u.t)&&toHalfDigit(c.k)===toHalfDigit(u.t)){
+    const next=dp[i+1][j+1];
+    if(next<=cost){cost=next;move=1;tStep=1;}
+   }
+   if(space&&!c.fixed&&isDigitChar(u.t)){
+    const dSpan=getDigitSpanAtTarget(j);
+    if(dSpan&&dSpan.len>=2){
+     for(const nr of dSpan.readings){
+      const len=nr.length;
+      if(i+len>n)continue;
+      if(cells.slice(i,i+len).some((x,h)=>x.fixed||x.k!==nr[h]))continue;
+      const next=dp[i+len][j+dSpan.len]+0.08;
+      if(next<=cost){cost=next;move=len;tStep=dSpan.len;}
+     }
+    }
+   }
+   dp[i][j]=cost;moves[i][j]=move;targetSpan[i][j]=tStep;
+  }
+ }
+ let i=0,j=0,errors=0,omitted=0,caret=0,first=null;
+ const out=[],at=inp.selectionStart;
+ while(i<n){
+  const mv=moves[i][j],tStep=targetSpan[i][j]||1,u=S.target[j];
+  if(mv===-1){
+   if(isPunct(u.k))omitted++;
+   else{errors++;first??=out.length}
+   j++;continue;
+  }
+  if(mv>0){
+   const wasUnfixed=cells.slice(i,i+mv).some(x=>!x.fixed);
+   const isSpUnconf=!!space&&wasUnfixed;
+   if(tStep>1){
+    const totalR=join(cells.slice(i,i+mv),'r');
+    for(let sIdx=0;sIdx<tStep;sIdx++){
+     const tu=S.target[j+sIdx];
+     out.push({t:tu.t,k:tu.k,r:sIdx===0?totalR:'',fixed:true,spaceUnconfirmed:isSpUnconf});
+    }
+   }else{
+    const sliceCells=cells.slice(i,i+mv);
+    const rJoined=join(sliceCells,'r');
+    const caseDiff=isFullAlpha(u.t)&&isAsciiAlpha(rJoined)&&!fullAlphaSameCase(u.t,rJoined);
+    out.push({t:u.t,k:u.k,r:rJoined,fixed:true,spaceUnconfirmed:isSpUnconf,caseDiff});
+   }
+   i+=mv;j+=tStep;
+  }else{first??=out.length;out.push(cells[i++]);errors++}
+  if(i<=at||i-(mv||1)<at)caret=out.length;
+ }
+ if(!space){
+  for(const c of out)c.spaceUnconfirmed=false;
+ }
+ const changedBySpace=space&&!errors&&out.some((c,idx)=>{
+  if(!c.spaceUnconfirmed)return false;
+  const orig=cells[idx];
+  return !orig||orig.t!==c.t;
+ });
+ S.cells=out;draw(caret);
+ if(!errors&&j===m&&S.startT!==null){
+  const caseDiffCount=out.filter(c=>c.caseDiff).length;
+  if(space){
+   if(changedBySpace)S.spaceValidCount=(S.spaceValidCount||0)+1;
+   setMsg(caseDiffCount
+    ?'変換しました（大文字・小文字の違いは送信時にミスとして処理されます）。Enter で確定し、もう一度 Enter（または「送信」ボタン）で送信します。'
+    :'変換しました。Enter で確定し、もう一度 Enter（または「送信」ボタン）で送信します。');
+  }else{
+   for(const c of S.cells)c.spaceUnconfirmed=false;
+   S.readyToSend=true;S.endT=performance.now();S.pendingOmittedPunct=omitted;
+   draw(caret);
+   setMsg(caseDiffCount
+    ?'全文確定しました（大文字・小文字の違いあり／送信可能・ミス扱い）。Enter または右の「送信」ボタンで送信してください。'
+    :'全文確定しました！ Enter または右の「送信」ボタンで送信してください。','ok');
+  }
+  return;
+ }
+ S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;
+ if(errors){
+  S.convMiss++;ST.convMiss++;
+  setMsg(space?'読みのずれがあります。入力欄の '+(first+1)+' 文字目付近を確認してください。':'漢字や数字の読みは Space で変換してください。読みが違う場合はクリックで修正できます。','e');
+ }else{
+  if(changedBySpace&&out.length)S.spaceValidCount=(S.spaceValidCount||0)+1;
+  setMsg(out.length?(space?'変換しました。続けて入力するか Enter で確定してください。':'確定しました。続けて入力してください。'):'');
+ }
+}
+function applyCaseMissPenalties(){
+ const diffCells=S.cells.filter(c=>c.caseDiff);
+ const diffCount=diffCells.length;
+ if(diffCount<=0)return;
+ const delta=diffCount-(S.caseMissCounted||0);
+ if(delta>0){
+  S.miss+=delta;
+  if(!(G&&G.noSaveMiss)){
+   ST.totMiss+=delta;
+   for(const c of diffCells.slice(S.caseMissCounted||0)){
+    const ek=c.t;
+    const typed=c.r||c.t;
+    const k=ST.keys[ek]||(ST.keys[ek]={n:0,miss:0});
+    k.miss++;
+    ST.mistype[ek+'→'+typed]=(ST.mistype[ek+'→'+typed]||0)+1;
+   }
+  }
+  S.caseMissCounted=diffCount;
+ }
+}
+function submitSentence(){
+ if(!G||!S||S.done)return;
+ const hasUnconfirmed=S.cells.some(c=>!c.fixed||c.spaceUnconfirmed||c.pending);
+ if(hasUnconfirmed){
+  convert(false);
+  return;
+ }
+ if(S.readyToSend&&S.startT!==null){
+  const omitted=S.pendingOmittedPunct||0;
+  recordOmittedPunct(omitted);
+  applyCaseMissPenalties();
+  S.valid=join(S.cells,'r').length+(S.spaceValidCount||0);
+  finishSentence(omitted>0);
+  return;
+ }
+ convert(false);
+}
+function draw(a,b=a){
+ if(!S)return;
+ if(a!==undefined){
+  inp.value=join(S.cells,'t');inp.setSelectionRange(a,b);
+  inp.style.height='auto';inp.style.height=inp.scrollHeight+4+'px';
+ }
+ S.caret=inp.selectionStart;
+ const x=context(S.caret);setCur(x.pos);
+ const typed=S.segs.map(()=>[]);let p=0,bad=false;
+ S.errTargets=new Set();
+ S.caseTargets=new Set();
+ for(let ci=0;ci<S.cells.length;ci++){
+  const c=S.cells[ci];
+  if(!isPunct(c.k)&&!bad)p=skipPunctAt(S.reading,p);
+  let stepBad=false;
+  let stepCaseDiff=!!c.caseDiff;
+  if(c.numericReading){
+   let st=ci,en=ci;
+   while(st>0&&S.cells[st-1].numericReading)st--;
+   while(en<S.cells.length&&S.cells[en].numericReading)en++;
+   stepBad=!numericReadingPrefix(join(S.cells.slice(st,en),'r'),c.numericPos);
+  }else if(c.pending){
+   let begin=ci,end,pendStr='';
+   while(begin>0&&S.cells[begin-1].pending)begin--;
+   end=begin;
+   while(end<S.cells.length&&S.cells[end].pending){pendStr+=S.cells[end].r;end++;}
+   const rem=S.reading.slice(p);
+   let pendOk=feasible(pendStr,rem);
+   if(!pendOk){
+    const uHere=S.target.find(u=>p>=u.a&&p<u.a+u.k.length);
+    if(uHere){
+     const altSet=new Set(KANJI_DICT[uHere.t]||[]);
+     if(isDigitChar(uHere.t)){
+      const tIdx=S.target.indexOf(uHere);
+      const dSpan=getDigitSpanAtTarget(tIdx);
+      if(dSpan)for(const nr of dSpan.readings)altSet.add(nr);
+     }
+     if([...altSet].some(ar=>feasible(pendStr,ar)))pendOk=true;
+    }
+   }
+   if(!pendOk)stepBad=true;
+  }else{
+   const directDigit=S.target.some(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(c.k)&&toHalfDigit(u.t)===toHalfDigit(c.k));
+   const directAlpha=S.target.some(u=>u.a===p&&isTargetAlpha(u.t)&&isTargetAlpha(c.k)&&toFullAlpha(u.t).toLowerCase()===toFullAlpha(c.k).toLowerCase());
+   stepBad=!directDigit&&!directAlpha&&!S.reading.startsWith(c.k,p);
+   if(!stepBad&&isTargetAlpha(c.k)&&isAsciiAlpha(c.r)){
+    const uMatch=S.target.find(u=>p>=u.a&&p<u.a+u.k.length&&isTargetAlpha(u.t));
+    if(uMatch&&!fullAlphaSameCase(uMatch.t,c.r)){
+     stepCaseDiff=true;
+     c.caseDiff=true;
+    }
+   }
+  }
+  if(stepBad)bad=true;
+  c._err=bad;
+  if(bad){
+   const hit=S.target.findIndex(u=>p>=u.a&&p<u.a+u.k.length);
+   const errIdx=hit>=0?hit:S.target.findIndex(u=>u.a+u.k.length>p);
+   if(errIdx>=0)S.errTargets.add(errIdx);
+  }else if(stepCaseDiff){
+   const hit=S.target.findIndex(u=>p>=u.a&&p<u.a+u.k.length);
+   if(hit>=0)S.caseTargets.add(hit);
+  }
+  const bucket=typed[segAt(p)];
+  bucket.push({k:c.k,r:c.flick?'':c.r,bad:c.flick?false:bad,pend:c.pending,flick:!!c.flick});
+  if(!bad&&!c.pending&&!c.numericReading){
+   const numericTarget=S.target.find(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(c.k)&&toHalfDigit(u.t)===toHalfDigit(c.k));
+   const consumed=numericTarget?numericTarget.k.length:c.k.length;
+   p+=consumed;
+  }
+ }
+ const ov=$('inpOverlay');
+ if(ov){
+  const caretPos=Math.max(0,Math.min(S.cells.length,inp.selectionStart??S.cells.length));
+  const parts=[];
+  for(let idx=0;idx<=S.cells.length;idx++){
+   if(idx===caretPos&&!S.done)parts.push('<span class="virt-caret"></span>');
+   if(idx<S.cells.length){
+    const c=S.cells[idx];
+    const ch=esc(c.t);
+    if(c._err)parts.push(`<span class="ime-error">${ch}</span>`);
+    else if(c.caseDiff)parts.push(`<span class="ime-case">${ch}</span>`);
+    else if(c.fixed&&!c.spaceUnconfirmed)parts.push(`<span>${ch}</span>`);
+    else if(c.pending)parts.push(`<span class="ime-pending">${ch}</span>`);
+    else parts.push(`<span class="ime-unconfirmed">${ch}</span>`);
+   }
+  }
+  ov.innerHTML=parts.join('');
+  ov.scrollTop=inp.scrollTop;
+ }
+
+ S.typed=typed;
+ $('q').innerHTML=S.target.map((u,idx)=>{
+  const isErr=!S.done&&(S.errTargets.has(idx)||S.errTargetIdx===idx);
+  const isCase=!S.done&&!isErr&&S.caseTargets.has(idx);
+  const cls=isErr?'err-char':isCase?'case-warn':(S.done||u.a+u.k.length<=x.pos?'dim':u.a<=x.pos?'cur':'');
+  return `<span class="${cls}">${esc(u.t)}</span>`;
+ }).join('');
+ const confirmedOnly=S.cells.length>0&&S.cells.every(c=>c.fixed&&!c.spaceUnconfirmed&&!c.pending);
+ const matchesAnswer=confirmedOnly&&S.cells.length===S.target.length&&S.cells.every((c,i)=>matchKanaChar(c.t,S.target[i].t));
+ if(matchesAnswer&&!S.done&&S.startT!==null){
+  if(!S.readyToSend){S.readyToSend=true;S.endT=performance.now();S.pendingOmittedPunct=0;}
+ }else if(!confirmedOnly){S.readyToSend=false;S.endT=null;}
+ const sendBtn=$('bSend');
+ if(sendBtn){
+  const allConfirmed=S.cells.length>0&&S.cells.every(c=>c.fixed&&!c.spaceUnconfirmed&&!c.pending);
+  sendBtn.classList.toggle('ready',!!(S.readyToSend&&allConfirmed&&!S.done));
+ }
+ $('bar').style.width=100*(G.idx+(S.done?1:p/S.reading.length))/G.count+'%';
+ $('live').textContent='ミス '+S.miss+' 回　｜　'+(S.startT===null?'計測前':S.done?'完了':'計測中');
+ $('rm').innerHTML=S.rec.map((rec,i)=>{
+  const r=join(rec,'r');
+  const v=(typed[i]||[]).filter(c=>!c.flick);
+  const actual=join(v,'r');
+  const alt=v.length>0&&join(v,'k')===S.segs[i].r&&r!==actual;
+  return `<div class="col ${!S.done&&i===S.cursor.seg?'active':''}"><div class="rec">${esc(r)}</div><div class="act">${v.map(c=>'<span class="'+(c.bad?'bad':c.pend?'pend':alt?'alternate':'')+'">'+esc(c.r)+'</span>').join('')}</div></div>`;
+ }).join('');
+}
+let imeComposing=false;
+function cancelAndSyncIME(){
+ if(!G||!S)return;
+ const curCaret=S.caret||0;
+ inp.blur();
+ setTimeout(()=>{
+  if(!G||!S)return;
+  inp.value=join(S.cells,'t');
+  inp.focus();
+  inp.setSelectionRange(curCaret,curCaret);
+  draw(curCaret);
+ },0);
+}
+inp.addEventListener('focus',()=>{
+ inp.readOnly=true;
+ inp.setAttribute('inputmode','none');
+ if(S)draw();
+});
+inp.addEventListener('blur',()=>{
+ if(S)draw();
+});
+if(window.visualViewport){
+ let baseVVHeight=window.visualViewport.height;
+ window.visualViewport.addEventListener('resize',()=>{
+  const vv=window.visualViewport;
+  if(!G||!S||S.done){baseVVHeight=vv.height;return;}
+  if(vv.height>baseVVHeight)baseVVHeight=vv.height;
+  if(document.activeElement===inp && baseVVHeight-vv.height>140 && window.innerWidth>=window.innerHeight){
+   $('warn').style.display='block';
+   setMsg('ソフトウェアキーボードが検出されました。物理キーボードを接続して入力してください。','e');
+   inp.blur();
+  }
+ });
+}
+inp.addEventListener('keydown',e=>{
+ if(!G||!S||S.done)return;
+ const k=e.key;
+ if(k==='ArrowLeft'||k==='ArrowRight'||k==='Home'||k==='End'){
+  e.preventDefault();
+  let a=inp.selectionStart??S.cells.length,b=inp.selectionEnd??a;
+  if(k==='ArrowLeft'){const next=a!==b?a:Math.max(0,a-1);inp.setSelectionRange(next,next);}
+  else if(k==='ArrowRight'){const next=a!==b?b:Math.min(S.cells.length,b+1);inp.setSelectionRange(next,next);}
+  else if(k==='Home'){inp.setSelectionRange(0,0);}
+  else if(k==='End'){inp.setSelectionRange(S.cells.length,S.cells.length);}
+  S.prevKey=null;draw();
+  return;
+ }
+ const isSpace=k===' '||k==='\u3000'||k==='Spacebar'||e.code==='Space';
+ if(isSpace){
+  e.preventDefault();
+  imeComposing=false;
+  $('warn').style.display='none';
+  if(!e.repeat)convert(true);
+  return;
+ }
+ if(['Eisu','Alphanumeric','KanjiMode','Hankaku','Zenkaku','ZenkakuHankaku'].includes(k))return;
+ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let resolvedKey=k;
+ if(isIOS&&(k==='Process'||k==='Unidentified'||e.keyCode===229)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  const code=e.code||'';
+  if(/^Key([A-Z])$/.test(code)){
+   const letter=code.slice(3);
+   const caps=typeof e.getModifierState==='function'&&e.getModifierState('CapsLock');
+   const isUpper=Boolean(e.shiftKey)!==Boolean(caps);
+   resolvedKey=isUpper?letter:letter.toLowerCase();
+  }else if(/^Digit([0-9])$/.test(code)&&!e.shiftKey){
+   resolvedKey=code.slice(5);
+  }
+ }
+ const isIMEBlocked=(e.isComposing&&!(isIOS&&resolvedKey.length===1))||resolvedKey==='Process'||resolvedKey==='Unidentified'||imeComposing||(e.keyCode===229&&!(isIOS&&resolvedKey.length===1));
+ if(isIMEBlocked){
+  e.preventDefault();
+  $('warn').style.display='block';
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
+  cancelAndSyncIME();
+  return;
+ }
+ $('warn').style.display='none';
+ if(e.ctrlKey||e.metaKey){
+  if(['z','y'].includes(k.toLowerCase())){
+   e.preventDefault();const redo=e.shiftKey||k.toLowerCase()==='y';
+   if(redo)restore(S.redo,S.undo);else restore(S.undo,S.redo);
+  }
+  return;
+ }
+ if(e.altKey)return;
+ if(k==='Backspace'||k==='Delete'){e.preventDefault();erase(k==='Backspace');return}
+ if(k==='Escape'){
+  e.preventDefault();if(e.repeat)return;
+  saveUndo();const a=S.cells.slice(0,inp.selectionStart).filter(c=>c.fixed).length;
+  S.cells=S.cells.filter(c=>c.fixed).map(c=>({...c,spaceUnconfirmed:false}));S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;setMsg('');S.prevKey=null;S.errTargetIdx=null;draw(a);return;
+ }
+ if(k==='Enter'){
+  e.preventDefault();
+  if(!e.repeat){
+   const allConfirmed=S.cells.length>0&&S.cells.every(c=>c.fixed&&!c.spaceUnconfirmed&&!c.pending);
+   if(S.readyToSend&&allConfirmed)submitSentence();
+   else convert(false);
+  }
+  return;
+ }
+ if(resolvedKey.length===1){e.preventDefault();if(!e.repeat)type(resolvedKey)}
+});
+document.addEventListener('selectionchange',()=>{
+ if(S&&!S.done&&!imeComposing&&document.activeElement===inp&&S.caret!==inp.selectionStart){S.prevKey=null;draw()}
+});
+inp.onbeforeinput=e=>{
+ e.preventDefault();
+ if(e.isComposing||(e.inputType&&e.inputType.startsWith('insertComposition'))){
+  $('warn').style.display='block';
+  setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
+  cancelAndSyncIME();
+ }
+};
+inp.oncompositionstart=e=>{
+ imeComposing=true;
+ $('warn').style.display='block';
+ setMsg('ソフトウェアキーボードまたは日本語IMEの入力は許可されていません。外付けキーボード（半角英数）で入力してください。','e');
+ cancelAndSyncIME();
+};
+inp.oncompositionupdate=e=>{
+ imeComposing=true;
+ cancelAndSyncIME();
+};
+inp.oncompositionend=e=>{
+ imeComposing=false;
+ if(S){
+  inp.value=join(S.cells,'t');
+  draw(S.caret);
+ }
+};
+inp.oninput=e=>{
+ if(S){
+  const expectedVal=join(S.cells,'t');
+  if(inp.value!==expectedVal){
+   $('warn').style.display='block';
+   setMsg('外付けキーボード（半角英数）以外の入力は許可されていません。','e');
+   cancelAndSyncIME();
+  }else{
+   draw(S.caret);
+  }
+ }
+};
+inp.onpaste=inp.ondrop=e=>e.preventDefault();
+inp.addEventListener('scroll',()=>{const ov=$('inpOverlay');if(ov)ov.scrollTop=inp.scrollTop;});
+function finishSentence(omittedPeriod=false){
+ S.done=true;const el=((S.endT??performance.now())-(S.startT??performance.now()))/1000;
+ const kpm=el>0?S.valid/el*60:0;const acc=S.valid+S.miss?S.valid/(S.valid+S.miss)*100:100;
+ const optLen=optimalRomajiLen(S.segs);
+ const actualKeys=Math.max(1,S.actualKeys||S.valid||optLen);
+ const effPct=calcEfficiencyPct(optLen,actualKeys);
+ const inputSpeed=calcInputSpeed(kpm,effPct);
+ for(const u of S.units)ST.kanaSeen[u.k]=(ST.kanaSeen[u.k]||0)+1;
+ S.segs.forEach((s,i)=>{
+  for(const g of diffGroups(S.rec[i],S.typed[i])){
+   if(!g.typed||g.same||g.kana!==g.actKana||g.act.length<g.rec.length)continue;
+   if(g.kana.endsWith('ん')&&g.kana.length>=2){
+    const id='〇＋ん|nn|n';
+    const im=ST.improve[id]||(ST.improve[id]={kana:'〇＋ん',act:'nn',rec:'n',n:0});
+    im.n++;
+    continue;
+   }
+   if(g.kana==='ん'){
+    const nActs=g.act.split('nn').length-1;
+    const nRecs=g.rec.split('nn').length-1;
+    if(nActs>nRecs){
+     const id='〇＋ん|nn|n';
+     const im=ST.improve[id]||(ST.improve[id]={kana:'〇＋ん',act:'nn',rec:'n',n:0});
+     im.n+=(nActs-nRecs);
+    }
+    continue;
+   }
+   const id=g.kana+'|'+g.act+'|'+g.rec;
+   const im=ST.improve[id]||(ST.improve[id]={kana:g.kana,act:g.act,rec:g.rec,n:0});
+   im.n++;
+  }
+ });
+ for(const c of S.cells)c.spaceUnconfirmed=false;
+ G.results.push({title:join(S.segs,"t"),kpm,effPct,inputSpeed,optLen,actualKeys,acc,miss:S.miss,convMiss:S.convMiss,valid:S.valid,sec:el});
+ if(!(G&&G.noSaveMiss))save();inp.readOnly=true;draw();
+ const note=omittedPeriod?`（読点「、」の打ち忘れ ${S.omittedPunct||1}回 をミスとして記録）`:'';
+ setMsg(`完了！${note}　入力速度 ${Math.floor(inputSpeed)}　打鍵速度 ${Math.floor(kpm)} 打鍵/分　打鍵効率 ${effPct.toFixed(1)}%　ミス ${S.miss}`,'ok');
+ const done=S;setTimeout(()=>{if(S===done)nextSentence()},1000);
+}
+function diffGroups(rec,act){
+ const Br=[0];for(const u of rec)Br.push(Br[Br.length-1]+u.k.length);
+ const Ba=new Set([0]);let t=0;for(const c of act){t+=c.k.length;Ba.add(t);}
+ const Gs=[];let st=0;
+ for(let ui=1;ui<Br.length;ui++){const b=Br[ui];if(b>t)break;if(!Ba.has(b))continue;
+  const ru=rec.slice(st,ui);const a0=Br[st];const as=[];let p=0;for(const c of act){if(p>=a0&&p<b)as.push(c);p+=c.k.length;}
+  const rs=ru.map(x=>x.r).join(''),ar=as.map(x=>x.r).join('');
+  Gs.push({typed:true,rec:rs,act:ar,kana:ru.map(x=>x.k).join(''),actKana:as.map(x=>x.k).join(''),same:rs===ar&&!as.some(x=>x.bad)});st=ui;}
+ if(st<rec.length)Gs.push({typed:false,rec:rec.slice(st).map(x=>x.r).join('')});
+ return Gs;
+}
+function tbl(head,rows){if(!rows.length)return '<p class="lbl">データ不足</p>';return `<table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;}
+function analysisHTML(){
+ const g=ST.totKeys?ST.totMiss/ST.totKeys:0,m=meanInt();
+ let h=`<div class="card"><h2>入力傾向の分析（これまでの全記録）</h2><p>総打鍵 ${ST.totKeys}　ミス ${ST.totMiss}（${(g*100).toFixed(1)}%）　平均打鍵間隔 ${m?m.toFixed(0)+'ms':'-'}　文節の先頭での停止 ${ST.segPause}回（読む時間とみなし弱点には含めていません）　変換・確定ミス ${ST.convMiss}回　旧版の削除しすぎ ${ST.overDelete||0}回</p>`;
+ if(ST.totKeys<300)h+='<p class="lbl">※記録が少ないため、分析結果の信頼性は低めです（目安：300打鍵以上）。</p>';
+ h+='<h3>キー別ミス率（赤いほどミスが多い。マウスを乗せると回数を表示）</h3><div class="kb">';
+ ['1234567890-^','qwertyuiop@[','asdfghjkl;:]','zxcvbnm,./'].forEach((row,ri)=>{h+=`<div class="row" style="margin-left:${ri*14}px">`;for(const ch of row){const s=ST.keys[ch];const r=s&&s.n?(s.miss+g*10)/(s.n+10):0;h+=`<div class="k" style="background:rgba(220,38,38,${Math.min(1,r/0.15).toFixed(2)})" title="${s?`${s.n}回中 ${s.miss}ミス`:'データなし'}">${esc(ch)}</div>`;}h+='</div>';});
+ h+='</div><div class="grid"><div>';
+ const wk=Object.entries(ST.keys).filter(([k,s])=>s.n>=10).map(([k,s])=>[k,s.n,s.miss,(s.miss+g*10)/(s.n+10)]).sort((a,b)=>b[3]-a[3]).slice(0,8).map(r=>[r[0],r[1],r[2],(r[2]/r[1]*100).toFixed(1)+'%']);
+ h+='<h3>ミスしやすいキー（10回以上）</h3>'+tbl(['キー','回数','ミス','ミス率'],wk);
+ const mt=Object.entries(ST.mistype).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>[k,n]);
+ h+='<h3>よくある打ち間違い（押すべきキー→押したキー）</h3>'+tbl(['組み合わせ','回数'],mt);
+ h+='</div><div>';
+ const sb=Object.entries(ST.bigrams).filter(([k,s])=>s.n>=5).map(([k,s])=>[k,s.n,s.sum/s.n]).sort((a,b)=>b[2]-a[2]).slice(0,10).map(r=>[r[0][0]+' → '+r[0][1],r[1],r[2].toFixed(0)+'ms',m?(r[2]/m).toFixed(2)+'倍':'-']);
+ h+='<h3>速度が落ちるキーの組み合わせ（5回以上）</h3>'+tbl(['組み合わせ','回数','平均','全体平均比'],sb);
+ const pk=Object.keys(ST.pauses).filter(k=>(ST.kanaSeen[k]||0)>=3).map(k=>[k,ST.pauses[k],ST.kanaSeen[k],ST.pauses[k]/ST.kanaSeen[k]]).sort((a,b)=>b[3]-a[3]).slice(0,8).map(r=>[r[0],r[1],r[2],(r[3]*100).toFixed(0)+'%']);
+ h+='<h3>文節の途中で手が止まりやすい文字</h3>'+tbl(['文字','停止','出現','停止率'],pk);
+ h+='</div></div>';
+ const imMerged=new Map();
+ for(const x of Object.values(ST.improve)){
+  const isN=x.kana==='〇＋ん'||x.kana==='ん（n入力）'||(x.kana.endsWith('ん')&&x.kana.length>=2)||x.kana==='ん';
+  const key=isN?'__MARU_N__':(x.kana+'|'+x.act+'|'+x.rec);
+  const prev=imMerged.get(key);
+  if(prev)prev.n+=x.n;
+  else imMerged.set(key,isN?{kana:'〇＋ん',act:'nn',rec:'n',n:x.n}:{...x});
+ }
+ const im=[...imMerged.values()].map(x=>({...x,d:x.act.length-x.rec.length})).sort((a,b)=>b.n*(b.d+0.5)-a.n*(a.d+0.5)).slice(0,10).map(x=>[x.kana,x.act,x.rec,x.d>0?`${x.d}打鍵減`:'同じ打鍵数（運指が楽）',x.n]);
+ h+='<h3>速度を改善できる可能性がある入力方法</h3>'+tbl(['かな','あなたの入力','推奨','効果','回数'],im);
+ const hs=ST.sessions.slice(-10).reverse().map(s=>{
+  const eff=typeof s.effPct==='number'?s.effPct:100;
+  const isp=typeof s.inputSpeed==='number'?s.inputSpeed:calcInputSpeed(s.kpm||0,eff);
+  return [s.d,{weak:'弱点優先',random:'ランダム',drill:'ドリル',wordFocus:'単語集中'}[s.mode]||s.mode,s.n,Math.floor(isp)+'（'+ranks[tier(isp)].split('（')[0]+'）',Math.floor(s.kpm||0)+' 打鍵/分',eff.toFixed(1)+'%（'+EFF_TIERS[effTier(eff)].name+'）',s.acc+'%'];
+ });
+ h+='<h3>最近の練習履歴</h3>'+tbl(['日時','モード','文数','入力速度（メイン）','打鍵速度','打鍵効率','正確率'],hs);
+ h+='<p style="margin-top:14px"><button id="bExport">記録・単語データを書き出す（JSON）</button> <button id="bImport">記録・単語データを読み込む（JSON）</button> <input id="importFile" type="file" accept=".json,application/json" style="display:none"> <button id="bReset">記録をすべて消去</button></p></div>';
+ return h;
+}
+function validateImportedStats(v){
+ const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const num=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+ if(!plain(v))throw Error('JSONの形式が正しくありません。');
+ const maps=['keys','bigrams','pauses','kanaSeen','improve','mistype'];
+ const arrays=['recent','sessions'];
+ for(const k of maps)if(!plain(v[k]))throw Error('必要な項目がありません: '+k);
+ for(const k of arrays)if(!Array.isArray(v[k]))throw Error('必要な項目がありません: '+k);
+ for(const k of ['totKeys','totMiss','biSum','biN','convMiss','segPause'])if(!num(v[k]))throw Error('数値が不正です: '+k);
+ for(const k of ['pauses','kanaSeen','mistype'])for(const val of Object.values(v[k]))if(!num(val))throw Error(k+' に不正な値があります。');
+ for(const k of ['keys','bigrams'])for(const val of Object.values(v[k]))if(!plain(val)||!num(val.n)||!num(k==='keys'?val.miss:val.sum))throw Error(k+' の記録が不正です。');
+ for(const val of Object.values(v.improve))if(!plain(val)||!num(val.n)||!['kana','act','rec'].every(k=>typeof val[k]==='string'))throw Error('のびしろ記録が不正です。');
+ if(v.recent.length>100000||v.sessions.length>100000||!v.recent.every(num))throw Error('履歴の形式が不正です。');
+ for(const val of v.sessions)if(!plain(val)||!num(val.n)||!num(val.kpm)||!num(val.acc)||typeof val.d!=='string'||typeof val.mode!=='string')throw Error('練習履歴が不正です。');
+ const out=newStats();
+ for(const k of Object.keys(out))out[k]=v[k]??out[k];
+ if(!Array.isArray(out.customWords))out.customWords=[];
+ if(!Array.isArray(out.disabledWords))out.disabledWords=[];
+ if(!plain(out.wordBoosts))out.wordBoosts={};
+ if(!plain(out.extraAltReadings))out.extraAltReadings={};
+ if(!plain(out.extraBoundaries))out.extraBoundaries={};
+ for(const s of out.sessions)if(!num(s.wpm))delete s.wpm;
+ return out;
+}
+function bindAna(){
+ $('bReset').onclick=()=>{if(confirm('学習記録・カスタム単語をすべて消去します。よろしいですか？')){ST=newStats();save();openAna();}};
+ $('bExport').onclick=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(ST,null,1)],{type:'application/json'}));a.href=url;a.download='nurse_typing_stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ $('bImport').onclick=()=>$('importFile').click();
+ $('importFile').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
+  if(file.size>5*1024*1024){alert('5MB以下のJSONファイルを選択してください。');return;}
+  try{
+   const incoming=validateImportedStats(JSON.parse(await file.text()));
+   if(!confirm('現在の学習記録を読み込んだ記録で置き換えます。先に書き出してバックアップすることをおすすめします。続けますか？'))return;
+   const old=ST;ST=incoming;syncExtraDicts();
+   try{localStorage.setItem(SKEY,JSON.stringify(ST));}catch(e){ST=old;throw Error('保存に失敗しました。ブラウザーの空き容量を確認してください。');}
+   openAna();alert('学習記録を引き継ぎました。');
+  }catch(err){alert('読み込みできませんでした: '+err.message);}
+ };
+}
+function openAna(){G=null;S=null;$('ana').innerHTML=analysisHTML();bindAna();show('ana');}
+function endSession(){
+ const R=G.results;const tot=R.reduce((a,r)=>({v:a.v+r.valid,m:a.m+r.miss,s:a.s+r.sec,c:a.c+r.convMiss,opt:a.opt+(r.optLen||0),act:a.act+(r.actualKeys||0)}),{v:0,m:0,s:0,c:0,opt:0,act:0});
+ const kpm=tot.s?tot.v/tot.s*60:0,acc=tot.v+tot.m?tot.v/(tot.v+tot.m)*100:100;
+ const effPct=calcEfficiencyPct(tot.opt,tot.act);
+ const inputSpeed=calcInputSpeed(kpm,effPct);
+ const d=new Date();const ds=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+ const mainVal=speed(inputSpeed),i=tier(mainVal),curMin=RANK_TIERS[i].min,nextMin=i<RANK_TIERS.length-1?RANK_TIERS[i+1].min:curMin;
+ const pct=i===RANK_TIERS.length-1?100:Math.min(100,Math.max(0,((mainVal-curMin)/(nextMin-curMin))*100));
+ const spdVal=speed(kpm),spdTier=tier(spdVal),eTier=effTier(effPct);
+ const best=Math.max(0,...ST.sessions.map(s=>Math.floor(typeof s.inputSpeed==='number'?s.inputSpeed:(s.kpm||0))));
+ if(!(G&&G.noSaveMiss)){ST.sessions.push({d:ds,mode:G.mode,n:R.length,kpm:spdVal,effPct,inputSpeed:mainVal,acc:+acc.toFixed(1)});if(ST.sessions.length>200)ST.sessions.shift();save();}
+ $('result').innerHTML=`<div class="hero"><div class="tag">RESULT（入力速度）　 /　${R.length} 文完了　${mainVal>best?'自己ベスト更新！':''}</div>
+ <div class="flex space"><h2>${ranks[i]}</h2><div><strong>${mainVal}</strong> 入力速度</div></div>
+ <div class="track"><div style="width:${pct.toFixed(1)}%"></div></div>
+ ${i===RANK_TIERS.length-1?'最高ランクに到達しました！':'次の「'+ranks[i+1]+'」まであと '+(nextMin-mainVal)}</div>
+ <div class="card"><div class="flex space"><div class="stats">
+ <small>打鍵速度（サブ）<b>${spdVal} <span style="font-size:13px;font-weight:600">${ranks[spdTier].split('（')[0]}</span></b></small>
+ <small>打鍵効率（サブ）<b>${effPct.toFixed(1)}% <span style="font-size:13px;font-weight:600">${EFF_TIERS[eTier].name}</span></b></small>
+ <small>正確率<b>${acc.toFixed(1)}%</b></small><small>ミス<b>${tot.m} 回</b></small><small>計測時間<b>${tot.s.toFixed(1)} 秒</b></small></div>
+ <button class="primary" id="bAgain">同じ設定でもう一度</button></div>
+ <p>変換・確定ミス ${tot.c} 回　｜　${acc<95?'次は正確率95%を目標に、苦手なキーを丁寧に打ちましょう。':'正確に打てています。次は文節の間の時間を縮めてみましょう。'}</p>
+ <details><summary>一文ごとの成績</summary>${tbl(['問題文','入力速度','打鍵速度','打鍵効率','正確率','ミス'],R.map(r=>[r.title,Math.floor(r.inputSpeed||0),Math.floor(r.kpm)+' 打鍵/分',(r.effPct||100).toFixed(1)+'%',r.acc.toFixed(1)+'%',r.miss]))}</details>${guide(mainVal)}
+ <button id="bBack">ホームへ</button></div>`;
+ const mode=G.mode,count=G.count,block=G.block,noSaveMiss=G.noSaveMiss,focusWord=G.focusWord;G=null;S=null;
+ $('ana').innerHTML=analysisHTML();bindAna();show('result','ana');
+ $('bAgain').onclick=()=>{G={mode,count,block,noSaveMiss,focusWord,idx:-1,results:[]};show('play');nextSentence();};
+ $('bBack').onclick=goHome;
+}
+
+/* ====== Dictionary & Custom Word UI ====== */
+let dictIndexSelected='all';
+
+const KANA_GROUPS=[
+ {id:'all',label:'すべて'},
+ {id:'あ',label:'あ行',re:/^[あ-おぁ-ぉ]/},
+ {id:'か',label:'か行',re:/^[か-ご]/},
+ {id:'さ',label:'さ行',re:/^[さ-ぞ]/},
+ {id:'た',label:'た行',re:/^[た-どっ]/},
+ {id:'な',label:'な行',re:/^[な-の]/},
+ {id:'は',label:'は行',re:/^[は-ぽ]/},
+ {id:'ま',label:'ま行',re:/^[ま-も]/},
+ {id:'や',label:'や行',re:/^[や-よゃ-ょ]/},
+ {id:'ら',label:'ら行',re:/^[ら-ろ]/},
+ {id:'わ',label:'わ行',re:/^[わ-ん]/},
+ {id:'num',label:'英数・他',re:/^[0-9０-９ａ-ｚＡ-Ｚa-zA-Z]/}
+];
+
+const BOOST_LEVELS=[1,2,3,5];
+const BOOST_LABELS={1:'標準 (1x)',2:'少し多め (2x)',3:'多め (3x)',5:'最優先 (5x)'};
+
+function setWordBoost(t,val){
+ const v=BOOST_LEVELS.includes(val)?val:1;
+ if(v===1)delete ST.wordBoosts[t];
+ else ST.wordBoosts[t]=v;
+ save();
+ renderDictionary();
+}
+
+function deleteDictWord(t,isCustom){
+ const msg=isCustom
+  ?`追加した単語「${t}」を削除しますか？`
+  :`基本単語「${t}」を辞典と出題対象から削除しますか？\n（右上のフィルタ「削除済みの単語」からいつでも復元できます）`;
+ if(!confirm(msg))return;
+ if(isCustom){
+  ST.customWords=(ST.customWords||[]).filter(w=>w.t!==t);
+ }
+ const baseExists=WORDS_P.some(w=>w.t===t)||Object.values(SLOTS_P).flat(2).some(s=>s.t===t)||CORPUS_INDEX.some(x=>x.baseSegs.some(s=>s.t===t));
+ if(baseExists){
+  if(!Array.isArray(ST.disabledWords))ST.disabledWords=[];
+  if(!ST.disabledWords.includes(t))ST.disabledWords.push(t);
+ }
+ delete ST.wordBoosts[t];
+ delete ST.extraBoundaries[t];
+ save();
+ renderDictionary();
+}
+function restoreDeletedWord(t){
+ ST.disabledWords=(ST.disabledWords||[]).filter(x=>x!==t);
+ save();
+ renderDictionary();
+}
+
+function renderDictionary(){
+ const allEntries=getAllDictionaryEntries();
+ const activeEntries=allEntries.filter(e=>!e.isDisabled);
+ const disabledCnt=allEntries.filter(e=>e.isDisabled).length;
+ const customCnt=activeEntries.filter(e=>e.isCustom).length;
+ const boostCnt=activeEntries.filter(e=>e.boost>1).length;
+ $('dictSummary').textContent=`有効 ${activeEntries.length} 語（追加 ${customCnt} 語 ／ 頻度アップ ${boostCnt} 語${disabledCnt?' ／ 削除済 '+disabledCnt+' 語':''}）`;
+
+ const bar=$('dictIndexBar');
+ bar.innerHTML='';
+ for(const g of KANA_GROUPS){
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='idx-btn'+(dictIndexSelected===g.id?' active':'');
+  btn.textContent=g.label;
+  btn.onclick=()=>{dictIndexSelected=g.id;renderDictionary();};
+  bar.appendChild(btn);
+ }
+
+ const q=normReading($('dictSearch').value||'');
+ const qRaw=String($('dictSearch').value||'').trim().toLowerCase();
+ const filter=$('dictFilter').value;
+ const sort=$('dictSort').value;
+
+ let list=allEntries.filter(e=>{
+  if(filter==='disabled'){
+   if(!e.isDisabled)return false;
+  }else{
+   if(e.isDisabled)return false;
+  }
+  if(dictIndexSelected!=='all'){
+   const grp=KANA_GROUPS.find(x=>x.id===dictIndexSelected);
+   if(grp&&grp.re&&!grp.re.test(e.r))return false;
+  }
+  if(filter==='boosted'&&e.boost<=1)return false;
+  if(filter==='custom'&&!e.isCustom)return false;
+  if(qRaw){
+   const hayT=e.t.toLowerCase();
+   const hayR=e.r.toLowerCase();
+   const hayAlt=e.altReadings.join(' ').toLowerCase();
+   const hayNote=(e.note||'').toLowerCase();
+   if(!hayT.includes(qRaw)&&!hayT.includes(q)&&!hayR.includes(q)&&!hayR.includes(qRaw)&&!hayAlt.includes(q)&&!hayNote.includes(qRaw))return false;
+  }
+  return true;
+ });
+
+ if(filter==='weak'||sort==='weak'){
+  list.sort((a,b)=>b.weakScore-a.weakScore||a.r.localeCompare(b.r,'ja'));
+  if(filter==='weak')list=list.slice(0,40);
+ }else if(sort==='freq'){
+  list.sort((a,b)=>b.boost-a.boost||(b.isCustom?1:0)-(a.isCustom?1:0)||a.r.localeCompare(b.r,'ja'));
+ }else if(sort==='len'){
+  list.sort((a,b)=>Array.from(b.t).length-Array.from(a.t).length||a.r.localeCompare(b.r,'ja'));
+ }else{
+  list.sort((a,b)=>a.r.localeCompare(b.r,'ja'));
+ }
+
+ $('dictCount').textContent=`${list.length} 件表示`;
+ const body=$('dictBody');
+ body.innerHTML='';
+ if(!list.length){
+  body.innerHTML='<tr><td colspan="6" class="lbl" style="padding:18px;text-align:center">該当する単語が見つかりませんでした。</td></tr>';
+  return;
+ }
+
+ for(const e of list){
+  const tr=document.createElement('tr');
+  const altStr=e.altReadings.length?` ／ 別読み: ${esc(e.altReadings.join('・'))}`:'';
+  const splitStr=e.split?` ／ 区切り: ${esc(e.split)}`:'';
+  const noteStr=e.note?`<div class="dict-meta">メモ: ${esc(e.note)}</div>`:'';
+  const badges=[];
+  if(e.isCustom)badges.push('<span class="badge badge-custom">カスタム</span>');
+  else badges.push('<span class="badge badge-base">基本</span>');
+  if(e.boost>1)badges.push(`<span class="badge badge-boost">頻度 ${e.boost}x</span>`);
+
+  const curIdx=BOOST_LEVELS.indexOf(e.boost);
+  const canDown=curIdx>0;
+  const canUp=curIdx<BOOST_LEVELS.length-1;
+
+  tr.innerHTML=`
+   <td><div class="dict-word">${esc(e.t)}</div></td>
+   <td>
+    <div class="dict-read">${esc(e.r)}${altStr}${splitStr}</div>
+    ${noteStr}
+   </td>
+   <td><div class="flex" style="gap:4px">${e.isDisabled?'<span class="badge" style="background:#fee2e2;color:#991b1b">削除済</span>':badges.join('')}</div></td>
+   <td><span class="lbl">${e.sentences>0?e.sentences+' 文':'自動生成文'}</span></td>
+   <td>
+    ${e.isDisabled?'<span class="lbl">出題停止中</span>':`<div class="freq-ctrl">
+     <button type="button" class="b-dec" title="出題頻度を下げる" ${canDown?'':'disabled'}>－</button>
+     <span class="freq-val ${e.boost>1?'boosted':''}">${BOOST_LABELS[e.boost]}</span>
+     <button type="button" class="b-inc" title="出題頻度を上げる" ${canUp?'':'disabled'}>＋</button>
+    </div>`}
+   </td>
+   <td>
+    <div class="flex" style="gap:6px">
+     ${e.isDisabled
+      ?'<button type="button" class="sm b-restore">復元</button>'
+      :'<button type="button" class="sm b-prac">練習</button><button type="button" class="sm danger b-del">削除</button>'}
+    </div>
+   </td>
+  `;
+  if(e.isDisabled){
+   tr.querySelector('.b-restore').onclick=()=>restoreDeletedWord(e.t);
+  }else{
+   tr.querySelector('.b-dec').onclick=()=>{if(canDown)setWordBoost(e.t,BOOST_LEVELS[curIdx-1]);};
+   tr.querySelector('.b-inc').onclick=()=>{if(canUp)setWordBoost(e.t,BOOST_LEVELS[curIdx+1]);};
+   tr.querySelector('.b-prac').onclick=()=>startWordFocus({t:e.t,r:e.r});
+   tr.querySelector('.b-del').onclick=()=>deleteDictWord(e.t,!!e.isCustom);
+  }
+  body.appendChild(tr);
+ }
+}
+
+function openDict(){
+ G=null;S=null;
+ renderDictionary();
+ show('dict');
+}
+
+function renderWordbook(){
+ const el=$('wordbookList');if(!el)return;
+ const list=getWeakWords().slice(0,18);
+ el.innerHTML='';
+ list.forEach(item=>{
+  const w=item.w;
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='wb-chip';
+  const star=w.boost>1?`★${w.boost}x `:'';
+  btn.innerHTML=`<span>${star}${esc(w.t)}</span><small>${esc(w.r)}</small>`;
+  btn.onclick=()=>startWordFocus(w);
+  el.appendChild(btn);
+ });
+}
+function goHome(){
+ G=null;S=null;show('home');
+ $('warn').style.display='none';
+ const last=ST.sessions.at(-1);
+ const lastSpd=last?(typeof last.inputSpeed==='number'?last.inputSpeed:(last.kpm||0)):0;
+ const bestSpd=Math.max(...ST.sessions.map(s=>Math.floor(typeof s.inputSpeed==='number'?s.inputSpeed:(s.kpm||0))));
+ $('best').innerHTML=last?'前回 入力速度 <b>'+Math.floor(lastSpd)+'</b>（'+ranks[tier(Math.floor(lastSpd))]+'）　 /　 最高 <b>'+bestSpd+'</b>':'<small>全 '+CORPUS.length+' 例文　 /　 SSS〜D 全21段階ランク</small>';
+ let info='';
+ const boostCnt=Object.values(ST.wordBoosts||{}).filter(v=>v>1).length;
+ const customCnt=(ST.customWords||[]).length;
+ const extraInfo=(customCnt||boostCnt)?`　｜　カスタム単語：${customCnt}語　頻度アップ中：${boostCnt}語`:'';
+ if(ST.totKeys){const wk=Object.entries(ST.keys).filter(([k,s])=>s.n>=10).sort((a,b)=>keyWeak(b[0])-keyWeak(a[0])).slice(0,5).map(x=>x[0]).join(' ');info=`これまでの総打鍵：${ST.totKeys}　ミスしやすいキー：${wk||'（まだ判定できません）'}${extraInfo}`;}
+ else info=`まだ記録がありません。最初は「ランダム」と同じ動作になります（100打鍵以上で弱点優先が有効になります）。${extraInfo}`;
+ $('homeInfo').textContent=info;
+ renderWordbook();
+}
+
+$('bAddWord').onclick=()=>{
+ const res=registerOrUpdateWord({
+  rawT:$('cwText').value,
+  rawR:$('cwRead').value,
+  rawSplit:$('cwSplit').value,
+  rawNote:$('cwNote').value,
+  boost:$('cwBoost').value
+ });
+ const box=$('addWordMsg');
+ box.innerHTML=`<div class="notice ${res.type}">${esc(res.msg)}</div>`;
+ if(res.ok){
+  $('cwText').value='';
+  $('cwRead').value='';
+  $('cwSplit').value='';
+  $('cwNote').value='';
+  renderDictionary();
+ }
+};
+$('bClearAddForm').onclick=()=>{
+ $('cwText').value='';$('cwRead').value='';$('cwSplit').value='';$('cwNote').value='';$('addWordMsg').innerHTML='';
+};
+$('bRestoreAllDeleted').onclick=()=>{
+ if(!(ST.disabledWords||[]).length){alert('削除済みの単語はありません。');return;}
+ if(confirm(`削除済みの単語（${ST.disabledWords.length}語）をすべて復元しますか？`)){
+  ST.disabledWords=[];save();renderDictionary();
+ }
+};
+$('bResetBoosts').onclick=()=>{
+ if(!Object.keys(ST.wordBoosts||{}).length){alert('頻度アップ中の単語はありません。');return;}
+ if(confirm('すべての単語の出題頻度を「標準 (1x)」に戻しますか？')){
+  ST.wordBoosts={};save();renderDictionary();
+ }
+};
+$('dictSearch').oninput=renderDictionary;
+$('dictFilter').onchange=renderDictionary;
+$('dictSort').onchange=renderDictionary;
+
+$('bSend').onclick=()=>{if(G&&S&&!S.done){submitSentence();inp.focus();}};
+$('bStart').onclick=startSession;
+$('bHome').onclick=goHome;
+$('bDict').onclick=openDict;
+$('bGoDictFromHome').onclick=openDict;
+$('bAna').onclick=openAna;
+applyKeyboardHints();
+goHome();
+</script>
+</body>
+</html>
