@@ -389,11 +389,7 @@ const T={};
  for(let d=0;d<10;d++)T[String(d)]=String.fromCharCode(0xFF10+d);
  for(let c=0;c<26;c++){
   const upper=String.fromCharCode(65+c);
-  const lower=String.fromCharCode(97+c);
   T[upper]=String.fromCharCode(0xFF21+c);
-  // Lowercase vowels are already defined above as romaji (a/i/u/e/o).
-  // Do not overwrite those kana-conversion entries with full-width Latin letters.
-  if(!'aiueo'.includes(lower)) T[lower]=String.fromCharCode(0xFF41+c);
  }
 })();
 const KEYS=Object.keys(T);
@@ -405,16 +401,14 @@ const NEEDNN='あいうえおやゆよなにぬねのんぁぃぅぇぉゃゅょ
 const isFullAlpha=c=>/^[Ａ-Ｚａ-ｚ]$/.test(c);
 const isFullUpper=c=>/^[Ａ-Ｚ]$/.test(c);
 const isAsciiAlpha=c=>/^[A-Za-z]$/.test(c);
+const isAsciiUpper=c=>/^[A-Z]$/.test(c);
 const isTargetAlpha=c=>/^[A-Za-zＡ-Ｚａ-ｚ]$/.test(c);
 const isVowelAlpha=c=>/^[aiueoＡＩＵＥＯａｉｕｅｏ]$/.test(c);
-function targetAlphaAt(pos,ch){
- if(!S||!isAsciiAlpha(ch))return false;
+function targetAlphaAt(pos,ch,shiftUsed=false){
+ if(!S||!shiftUsed||!isAsciiUpper(ch))return false;
  const u=S.target.find(x=>x.a===pos&&isTargetAlpha(x.t));
  if(!u)return false;
- if(isVowelAlpha(ch)||isVowelAlpha(u.t)){
-  return u.t.toLowerCase()===ch.toLowerCase()||toFullAlpha(ch).toLowerCase()===u.t.toLowerCase();
- }
- return isFullAlpha(u.t)&&u.t.toLowerCase()===toFullAlpha(ch).toLowerCase();
+ return u.t.toLowerCase()===ch.toLowerCase()||toFullAlpha(ch).toLowerCase()===u.t.toLowerCase();
 }
 function toFullAlpha(ch){
  if(/^[A-Z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-65+0xFF21);
@@ -1479,14 +1473,14 @@ function numericRunAt(a){
  while(start>0&&!S.cells[start-1].fixed&&S.cells[start-1].numericReading)start--;
  return {start,raw:join(S.cells.slice(start,a),'r')};
 }
-function type(ch,isRec=false){
+function type(ch,isRec=false,shiftUsed=false){
  if(!isRec&&S)S.actualKeys=(S.actualKeys||0)+1;
  const a=inp.selectionStart,b=inp.selectionEnd,{l,raw,pos,ok}=context(a);
  if(S.cells.length>400&&a===b)return;
  const t=performance.now();if(S.startT===null)S.startT=t;
  setCur(pos);S.comp=raw;
  const digitDirect=/^[0-9]$/.test(ch)&&!raw&&S.target.some(u=>u.a===pos&&isDigitChar(u.t)&&toHalfDigit(u.t)===ch);
- const alphaDirect=ok&&!raw&&targetAlphaAt(pos,ch);
+ const alphaDirect=ok&&!raw&&targetAlphaAt(pos,ch,shiftUsed);
  const numRun=numericRunAt(a);
  const numPos=numRun.start===a?pos:(S.cells[numRun.start].numericPos??pos);
  const numericValid=numericReadingPrefix(numRun.raw+ch,numPos);
@@ -1498,7 +1492,7 @@ function type(ch,isRec=false){
    const u=S.target[idx];
    S.cells.splice(numRun.start,a-numRun.start,{t:u.t,k:u.k,r:numRun.raw,fixed:true,spaceUnconfirmed:true});
    draw(numRun.start+1);
-   type(ch,true);
+   type(ch,true,shiftUsed);
    return;
   }
  }
@@ -1940,7 +1934,14 @@ inp.addEventListener('keydown',e=>{
   }
   return;
  }
- if(resolvedKey.length===1){e.preventDefault();if(!e.repeat)type(resolvedKey)}
+ if(resolvedKey.length===1){
+  e.preventDefault();
+  if(!e.repeat){
+   const shiftUsed=Boolean(e.shiftKey)&&isAsciiUpper(resolvedKey);
+   const normalizedKey=shiftUsed?resolvedKey:resolvedKey.toLowerCase();
+   type(normalizedKey,false,shiftUsed);
+  }
+ }
 });
 document.addEventListener('selectionchange',()=>{
  if(S&&!S.done&&!imeComposing&&document.activeElement===inp&&S.caret!==inp.selectionStart){S.prevKey=null;draw()}
