@@ -405,14 +405,25 @@ const NEEDNN='あいうえおやゆよなにぬねのんぁぃぅぇぉゃゅょ
 const isFullAlpha=c=>/^[Ａ-Ｚａ-ｚ]$/.test(c);
 const isFullUpper=c=>/^[Ａ-Ｚ]$/.test(c);
 const isAsciiAlpha=c=>/^[A-Za-z]$/.test(c);
+const isTargetAlpha=c=>/^[A-Za-zＡ-Ｚａ-ｚ]$/.test(c);
+const isVowelAlpha=c=>/^[aiueoＡＩＵＥＯａｉｕｅｏ]$/.test(c);
+function targetAlphaAt(pos,ch){
+ if(!S||!isAsciiAlpha(ch))return false;
+ const u=S.target.find(x=>x.a===pos&&isTargetAlpha(x.t));
+ if(!u)return false;
+ if(isVowelAlpha(ch)||isVowelAlpha(u.t)){
+  return u.t.toLowerCase()===ch.toLowerCase()||toFullAlpha(ch).toLowerCase()===u.t.toLowerCase();
+ }
+ return isFullAlpha(u.t)&&u.t.toLowerCase()===toFullAlpha(ch).toLowerCase();
+}
 function toFullAlpha(ch){
  if(/^[A-Z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-65+0xFF21);
  if(/^[a-z]$/.test(ch))return String.fromCharCode(ch.charCodeAt(0)-97+0xFF41);
  return ch;
 }
 function fullAlphaSameCase(targetFull,typedAscii){
- if(!isFullAlpha(targetFull)||!isAsciiAlpha(typedAscii))return false;
- const tIsUpper=isFullUpper(targetFull);
+ if(!isTargetAlpha(targetFull)||!isAsciiAlpha(typedAscii))return false;
+ const tIsUpper=/^[A-ZＡ-Ｚ]$/.test(targetFull);
  const aIsUpper=/^[A-Z]$/.test(typedAscii);
  return tIsUpper===aIsUpper;
 }
@@ -437,7 +448,7 @@ function conv(str,flush){
 }
 function matchKanaChar(actual,expected){
  if(actual===expected)return true;
- if(isFullAlpha(actual)&&isFullAlpha(expected))return actual.toLowerCase()===expected.toLowerCase();
+ if(isTargetAlpha(actual)&&isTargetAlpha(expected))return toFullAlpha(actual).toLowerCase()===toFullAlpha(expected).toLowerCase();
  return false;
 }
 function feasible(P,R){
@@ -747,7 +758,7 @@ const CORPUS=[
  'ご要望|ごようぼう に 応じ|おうじ 、 柔軟|じゅうなん に カスタマイズ|かすたまいず 対応|たいおう いたします 。',
  '不備|ふび や 漏れ|もれ が ございましたら 、 遠慮|えんりょ なく お申し付け|おもうしつけ ください 。',
  '大変|たいへん 恐縮|きょうしゅく です が 、 今一度|いまいちど ご確認|ごかくにん を お願い|おねがい いたします 。',
- 'スムーズ|すむーず な 引き継ぎ|ひきつづき が できるよう 、 手順|てじゅん を 文書化|ぶんしょか して おきます 。',
+ 'スムーズ|すむーず な 引き継ぎ|ひきつぎ が できるよう 、 手順|てじゅん を 文書化|ぶんしょか して おきます 。',
  '関係|かんけい 各所|かくしょ と の 調整|ちょうせい が 完了|かんりょう いたしました ので ご報告|ごほうこく します 。',
  '今後|こんご の 展開|てんかい に ついて 、 前向き|まえむき に 協議|きょうぎ を 重ねて|かさねて まいります 。',
  '会議|かいぎ の 要点|ようてん を ３点|３てん に まとめて メール|めーる で 共有|きょうゆう します 。',
@@ -943,7 +954,7 @@ const CHAR_READ={
  '連絡':['れん', 'らく'],'部長':['ぶ', 'ちょう'],'郵送':['ゆう', 'そう'],'関係者':['かん', 'けい', 'しゃ'],'ご不明':['ご', 'ふ', 'めい'],
  'ご対応':['ご', 'たい', 'おう'],'ご確認':['ご', 'かく', 'にん'],'ご連絡':['ご', 'れん', 'らく'],'ご注意':['ご', 'ちゅう', 'い'],'ご査収':['ご', 'さ', 'しゅう'],
  'お世話':['お', 'せ', 'わ'],'お忙しい':['お', 'いそが', 'し', 'い'],'お送り':['お', 'おく', 'り'],'お願い':['お', 'ねが', 'い'],'お気軽':['お', 'き', 'がる'],
- 'お問い合わせ':['お', 'と', 'い', 'あ', 'わ', 'せ'],'引き続き':['ひ', 'き', 'つづ', 'き'],'取り扱い':['と', 'り', 'あつか', 'い'],'打ち合わせ':['う', 'ち', 'あ', 'わ', 'せ'],'締め切り':['し', 'め', 'き', 'り'],
+ 'お問い合わせ':['お', 'と', 'い', 'あ', 'わ', 'せ'],'引き続き':['ひ', 'き', 'つづ', 'き'],'引き継ぎ':['ひき', 'つぎ'],'取り扱い':['と', 'り', 'あつか', 'い'],'打ち合わせ':['う', 'ち', 'あ', 'わ', 'せ'],'締め切り':['し', 'め', 'き', 'り'],
  '見直し':['み', 'なお', 'し'],'進めて':['すす', 'め', 'て'],'新しい':['あたら', 'し', 'い'],'改めて':['あらた', 'め', 'て'],'間に合う':['ま', 'に', 'あ', 'う'],
  '申し訳':['もう', 'し', 'わけ'],
  '会議':['かい','ぎ'],'資料':['し','りょう'],'確認':['かく','にん'],'送付':['そう','ふ'],'対応':['たい','おう'],'方針':['ほう','しん'],
@@ -964,7 +975,7 @@ for(const [word,readings] of Object.entries(CHAR_READ)){
   KANJI_DICT[ch].add(readings[i]);
  });
 }
-const ALT_READINGS={'会':['え','かい'],'生':['せい','しょう','い','なま'],'日':['にち','じつ','ひ','か'],'行':['こう','ぎょう','い','おこな'],'上':['じょう','うえ','あ'],'下':['か','げ','した'],'大':['だい','たい','おお'],'人':['じん','にん','ひと'],'中':['ちゅう','じゅう','なか'],'長':['ちょう','なが'],'明':['めい','みょう','あか'],'今':['こん','いま'],'後':['ご','こう','あと'],'方':['ほう','かた'],'分':['ぶん','ふん','わ'],'本':['ほん','もと'],'手':['しゅ','て'],'出':['しゅつ','すい','で','だ'],'見':['けん','み']};
+const ALT_READINGS={'会':['え','かい'],'生':['せい','しょう','い','なま'],'日':['にち','じつ','ひ','か'],'行':['こう','ぎょう','い','おこな'],'上':['じょう','うえ','あ'],'下':['か','げ','した'],'大':['だい','たい','おお'],'人':['じん','にん','ひと'],'中':['ちゅう','じゅう','なか'],'長':['ちょう','なが'],'明':['めい','みょう','あか'],'今':['こん','いま'],'後':['ご','こう','あと'],'方':['ほう','かた'],'分':['ぶん','ふん','わ'],'本':['ほん','もと'],'手':['しゅ','て'],'出':['しゅつ','すい','で','だ'],'見':['けん','み'],'継':['つぎ','けい']};
 for(const [ch,rs] of Object.entries(ALT_READINGS)){
  if(!KANJI_DICT[ch])KANJI_DICT[ch]=new Set();
  for(const r of rs)KANJI_DICT[ch].add(r);
@@ -1472,7 +1483,7 @@ function alternativePrefixOK(raw){
 }
 const inp=$('inp');
 const boundaries={
- 平素:'へい/そ',ＰＤＦ:'ぴー/でぃー/えふ',ＵＲＬ:'ゆー/あーる/える',ＦＡＱ:'えふ/えー/きゅー',候補日:'こう/ほ/び',打合せ:'うち/あわ/せ',開始:'かい/し',両立:'りょう/りつ',一時:'いち/じ',競合:'きょう/ごう',ご協力:'ご/きょう/りょく',住所:'じゅう/しょ',数値:'すう/ち',通知:'つう/ち',充実:'じゅう/じつ',表示:'ひょう/じ',講座:'こう/ざ',頂戴:'ちょう/だい',柔軟:'じゅう/なん',今一度:'いま/いち/ど',前向き:'まえ/む/き',覚書:'おぼえ/がき',満足度:'まん/ぞく/ど',推移:'すい/い',英語:'えい/ご',口座:'こう/ざ',用語:'よう/ご',障害:'しょう/がい',申込書:'もうし/こみ/しょ',供給:'きょう/きゅう',お声掛け:'お/こえ/が/け',教育:'きょう/いく',積極的:'せっ/きょく/てき',重複:'ちょう/ふく',追記:'つい/き',動画:'どう/が',照合:'しょう/ごう',制度:'せい/ど',最多:'さい/た',評価:'ひょう/か',速度:'そく/ど',役立つ:'やく/だ/つ',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ'
+ 平素:'へい/そ',ＰＤＦ:'ぴー/でぃー/えふ',ＵＲＬ:'ゆー/あーる/える',ＦＡＱ:'えふ/えー/きゅー',候補日:'こう/ほ/び',打合せ:'うち/あわ/せ',開始:'かい/し',両立:'りょう/りつ',一時:'いち/じ',競合:'きょう/ごう',ご協力:'ご/きょう/りょく',住所:'じゅう/しょ',数値:'すう/ち',通知:'つう/ち',充実:'じゅう/じつ',表示:'ひょう/じ',講座:'こう/ざ',頂戴:'ちょう/だい',柔軟:'じゅう/なん',今一度:'いま/いち/ど',前向き:'まえ/む/き',覚書:'おぼえ/がき',満足度:'まん/ぞく/ど',推移:'すい/い',英語:'えい/ご',口座:'こう/ざ',用語:'よう/ご',障害:'しょう/がい',申込書:'もうし/こみ/しょ',供給:'きょう/きゅう',お声掛け:'お/こえ/が/け',教育:'きょう/いく',積極的:'せっ/きょく/てき',重複:'ちょう/ふく',追記:'つい/き',動画:'どう/が',照合:'しょう/ごう',制度:'せい/ど',最多:'さい/た',評価:'ひょう/か',速度:'そく/ど',役立つ:'やく/だ/つ',鈴木:'すず/き',小林:'こ/ばやし',吉田:'よし/だ',引き継ぎ:'ひき/つぎ'
 };
 const RANK_TIERS=[
  {min:0,name:'D-（タイピング初心者）'},
@@ -1608,7 +1619,7 @@ function context(a){
   const target=S.target.find(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(cell.k)&&toHalfDigit(u.t)===toHalfDigit(cell.k));
   if(target){p+=target.k.length;continue;}
   if(S.reading.startsWith(cell.k,p)){p+=cell.k.length;continue;}
-  const alphaTarget=S.target.find(u=>u.a===p&&isFullAlpha(u.t)&&isFullAlpha(cell.k)&&u.t.toLowerCase()===cell.k.toLowerCase());
+  const alphaTarget=S.target.find(u=>u.a===p&&isTargetAlpha(u.t)&&isTargetAlpha(cell.k)&&u.t.toLowerCase()===cell.k.toLowerCase());
   if(alphaTarget){p+=alphaTarget.k.length;continue;}
   ok=false;break;
  }
@@ -1639,7 +1650,7 @@ function type(ch,isRec=false){
  const t=performance.now();if(S.startT===null)S.startT=t;
  setCur(pos);S.comp=raw;
  const digitDirect=/^[0-9]$/.test(ch)&&!raw&&S.target.some(u=>u.a===pos&&isDigitChar(u.t)&&toHalfDigit(u.t)===ch);
- const alphaDirect=isAsciiAlpha(ch)&&!raw&&S.target.some(u=>u.a===pos&&isFullAlpha(u.t)&&u.t.toLowerCase()===toFullAlpha(ch).toLowerCase());
+ const alphaDirect=ok&&!raw&&targetAlphaAt(pos,ch);
  const numRun=numericRunAt(a);
  const numPos=numRun.start===a?pos:(S.cells[numRun.start].numericPos??pos);
  const numericValid=numericReadingPrefix(numRun.raw+ch,numPos);
@@ -1672,7 +1683,9 @@ function type(ch,isRec=false){
   S.prevKey=ch;setMsg('');
  }else{S.errTargetIdx=null;S.prevKey=null;}
  S.lastT=t;S.readyToSend=false;S.endT=null;S.pendingOmittedPunct=0;saveUndo();
- const cells=alphaDirect?[{t:toFullAlpha(ch),k:toFullAlpha(ch),r:ch}]:parseCells(raw+ch);
+ const uAlpha=alphaDirect?S.target.find(x=>x.a===pos&&isTargetAlpha(x.t)):null;
+ const alphaOutChar=uAlpha?(isFullAlpha(uAlpha.t)?toFullAlpha(ch):ch):ch;
+ const cells=alphaDirect?[{t:alphaOutChar,k:alphaOutChar,r:ch}]:parseCells(raw+ch);
  if(numericValid){
   const newCells=parseCells(numRun.raw+ch).map(cell=>({...cell,numericReading:true,numericPos:numPos}));
   S.cells.splice(numRun.start,b-numRun.start,...newCells);draw(numRun.start+newCells.length);
@@ -1740,11 +1753,15 @@ function convert(space){
    let cost=1+dp[i+1][j],move=0,tStep=1;
    const skip=(isPunct(u.k)?.01:1.2)+dp[i][j+1];
    if(skip<cost){cost=skip;move=-1;tStep=1;}
-   const options=c.fixed?[u.k]:space?[u.k,...(KANJI_DICT[u.t]||[])]:u.k===u.t?[u.k]:[];
+   const options=c.fixed
+    ?[u.k]
+    :isTargetAlpha(u.t)
+     ?[u.t,u.k]
+     :space?[u.k,...(KANJI_DICT[u.t]||[])]:u.k===u.t?[u.k]:[];
    for(const k of options){
     const len=c.fixed?1:k.length;
     if(i+len>n)continue;
-    if(c.fixed?(c.t!==u.t&&!(isFullAlpha(c.t)&&isFullAlpha(u.t)&&c.t.toLowerCase()===u.t.toLowerCase())):cells.slice(i,i+len).some((x,h)=>x.fixed||!matchKanaChar(x.k,k[h])))continue;
+    if(c.fixed?(c.t!==u.t&&!(isTargetAlpha(c.t)&&isTargetAlpha(u.t)&&c.t.toLowerCase()===u.t.toLowerCase())):cells.slice(i,i+len).some((x,h)=>x.fixed||!matchKanaChar(x.k,k[h])))continue;
     const casePen=(isFullAlpha(u.t)&&isAsciiAlpha(cells[i].r)&&!fullAlphaSameCase(u.t,cells[i].r))?0.05:0;
     const next=dp[i+len][j+1]+(matchKanaChar(k,u.k)?0:.1)+casePen;
     if(next<=cost){cost=next;move=len;tStep=1;}
@@ -1911,10 +1928,10 @@ function draw(a,b=a){
    if(!pendOk)stepBad=true;
   }else{
    const directDigit=S.target.some(u=>u.a===p&&isDigitChar(u.t)&&isDigitChar(c.k)&&toHalfDigit(u.t)===toHalfDigit(c.k));
-   const directAlpha=S.target.some(u=>u.a===p&&isFullAlpha(u.t)&&isFullAlpha(c.k)&&u.t.toLowerCase()===c.k.toLowerCase());
+   const directAlpha=S.target.some(u=>u.a===p&&isTargetAlpha(u.t)&&isTargetAlpha(c.k)&&toFullAlpha(u.t).toLowerCase()===toFullAlpha(c.k).toLowerCase());
    stepBad=!directDigit&&!directAlpha&&!S.reading.startsWith(c.k,p);
-   if(!stepBad&&isFullAlpha(c.k)&&isAsciiAlpha(c.r)){
-    const uMatch=S.target.find(u=>p>=u.a&&p<u.a+u.k.length&&isFullAlpha(u.t));
+   if(!stepBad&&isTargetAlpha(c.k)&&isAsciiAlpha(c.r)){
+    const uMatch=S.target.find(u=>p>=u.a&&p<u.a+u.k.length&&isTargetAlpha(u.t));
     if(uMatch&&!fullAlphaSameCase(uMatch.t,c.r)){
      stepCaseDiff=true;
      c.caseDiff=true;
